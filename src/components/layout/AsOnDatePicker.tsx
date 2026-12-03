@@ -1,36 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { format, parseISO, startOfToday } from 'date-fns';
 import { CalendarDays, ChevronDown } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatAsOn } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { useUiStore } from '@/store/uiStore';
 
-export function AsOnDatePicker() {
+export function AsOnDatePicker({ className }: { className?: string }) {
   const asOnDate = useUiStore((state) => state.asOnDate);
   const setAsOnDate = useUiStore((state) => state.setAsOnDate);
   const selected = parseISO(asOnDate);
   const [month, setMonth] = useState(selected);
   const [open, setOpen] = useState(false);
-  // Fixed upper bound avoids SSR/client timezone drift from startOfToday().
-  const maxYear = 2030;
+
+  useEffect(() => {
+    setMonth(parseISO(asOnDate));
+  }, [asOnDate]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink"
+          className={cn(
+            'flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink',
+            className,
+          )}
           aria-label="Choose as-on date"
+          aria-expanded={open}
         >
-          <CalendarDays className="h-4 w-4 text-ink-muted" aria-hidden />
+          <CalendarDays className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
           <span suppressHydrationWarning>{formatAsOn(asOnDate)}</span>
-          <ChevronDown className="h-4 w-4 text-ink-muted" aria-hidden />
+          <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="end">
+      <PopoverContent className="z-50 w-auto p-0" align="end" sideOffset={8}>
         <Calendar
           mode="single"
           selected={selected}
@@ -38,11 +45,13 @@ export function AsOnDatePicker() {
           onMonthChange={setMonth}
           captionLayout="dropdown-buttons"
           fromYear={2018}
-          toYear={maxYear}
+          toYear={2030}
           disabled={{ after: startOfToday() }}
           onSelect={(date) => {
             if (!date) return;
-            setAsOnDate(format(date, 'yyyy-MM-dd'));
+            const next = format(date, 'yyyy-MM-dd');
+            setAsOnDate(next);
+            setMonth(date);
             setOpen(false);
           }}
         />

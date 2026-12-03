@@ -139,10 +139,10 @@ export function mapSalesDashboardToOverview(
   data: unknown,
 ): ProjectOverviewResponse {
   const root = unwrapDataRoot(data);
-  const asOnFromApi = pickString(root, ['AsOnDate'], '');
   return {
     project: mapProject(projectId, root),
-    asOn: asOnFromApi ? dateFromBuildesk(root.AsOnTimeStamp, asOnFromApi) : asOn,
+    // Prefer the date the user selected — Buildesk echoes AsOnDate but UI should track the picker.
+    asOn,
     financials: mapFinancials(root),
     unitInventory: mapUnits(root),
     parkingInventory: mapParking(root),

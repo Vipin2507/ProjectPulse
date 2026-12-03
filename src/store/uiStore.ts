@@ -1,11 +1,10 @@
 import { create } from 'zustand';
 import type { ProjectFilter } from '@/lib/constants';
+import { todayIsoDate } from '@/lib/asOn';
 
 interface UiState {
   asOnDate: string;
   setAsOnDate: (d: string) => void;
-  sidebarCollapsed: boolean;
-  toggleSidebar: () => void;
   projectFilter: ProjectFilter;
   setProjectFilter: (f: ProjectFilter) => void;
   projectSearch: string;
@@ -15,10 +14,8 @@ interface UiState {
 }
 
 export const useUiStore = create<UiState>((set) => ({
-  asOnDate: '2025-03-31',
+  asOnDate: todayIsoDate(),
   setAsOnDate: (asOnDate) => set({ asOnDate }),
-  sidebarCollapsed: false,
-  toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   projectFilter: 'All',
   setProjectFilter: (projectFilter) => set({ projectFilter }),
   projectSearch: '',

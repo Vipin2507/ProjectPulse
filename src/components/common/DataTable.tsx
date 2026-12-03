@@ -38,7 +38,7 @@ export function DataTable<T>({
 }) {
   return (
     <div className="overflow-x-auto">
-      <Table className="min-w-[460px] text-[12.5px] lg:min-w-full">
+      <Table className="min-w-[320px] text-[12px] sm:min-w-[400px] sm:text-[12.5px] lg:min-w-full">
         <TableCaption>{caption}</TableCaption>
         <TableHeader>
           <TableRow className="border-t-0">

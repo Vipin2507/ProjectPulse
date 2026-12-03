@@ -18,6 +18,7 @@ export function KpiCard({
   subLabel,
   tone,
   subTone = 'muted',
+  className,
 }: {
   icon: LucideIcon;
   label: string;
@@ -25,21 +26,35 @@ export function KpiCard({
   subLabel: string;
   tone: KpiTone;
   subTone?: 'muted' | 'danger';
+  className?: string;
 }) {
   return (
-    <article className={cn('flex items-center gap-3 rounded-xl p-3.5 shadow-card', TONES[tone].card)}>
+    <article
+      className={cn(
+        'flex min-w-0 items-center gap-2.5 rounded-xl p-3 shadow-card sm:gap-3 sm:p-3.5',
+        TONES[tone].card,
+        className,
+      )}
+    >
       <span
         className={cn(
-          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10',
           TONES[tone].icon,
         )}
       >
-        <Icon className="h-5 w-5" aria-hidden />
+        <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
       </span>
-      <div className="min-w-0">
-        <p className="text-[11px] font-medium text-ink-muted">{label}</p>
-        <p className="truncate text-lg font-semibold tabular-nums leading-tight text-ink">{value}</p>
-        <p className={cn('text-[11px]', subTone === 'danger' ? 'font-medium text-danger' : 'text-ink-muted')}>
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-medium text-ink-muted sm:text-[11px]">{label}</p>
+        <p className="truncate text-base font-semibold tabular-nums leading-tight text-ink sm:text-lg">
+          {value}
+        </p>
+        <p
+          className={cn(
+            'truncate text-[10px] sm:text-[11px]',
+            subTone === 'danger' ? 'font-medium text-danger' : 'text-ink-muted',
+          )}
+        >
           {subLabel}
         </p>
       </div>

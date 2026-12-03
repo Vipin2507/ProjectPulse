@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, FileBarChart, LayoutDashboard, Menu, Users } from 'lucide-react';
+import { Building2, LayoutDashboard, MoreHorizontal } from 'lucide-react';
 import { useProjects } from '@/hooks/useProjects';
 import { DEFAULT_PROJECT_ID } from '@/lib/constants';
 import { currentProjectId } from '@/lib/routes';
@@ -15,19 +15,27 @@ export function BottomNav() {
   const lastProjectId = useUiStore((state) => state.lastProjectId);
   const projectId =
     currentProjectId(pathname) ?? lastProjectId ?? data?.[0]?.id ?? DEFAULT_PROJECT_ID;
-  const onProject = /^\/projects\/[^/]+/.test(pathname);
+  const onDashboard = /^\/projects\/[^/]+/.test(pathname);
 
   const items = [
-    { label: 'Dashboard', href: `/projects/${projectId}`, icon: LayoutDashboard, active: onProject },
-    { label: 'Projects', href: '/projects', icon: Building2, active: pathname === '/projects' },
-    { label: 'Customers', href: '/customers', icon: Users, active: pathname === '/customers' },
     {
-      label: 'Reports',
-      href: '/reports',
-      icon: FileBarChart,
-      active: pathname === '/reports' || pathname === '/documents',
+      label: 'Dashboard',
+      href: `/projects/${projectId}`,
+      icon: LayoutDashboard,
+      active: onDashboard,
     },
-    { label: 'More', href: '/more', icon: Menu, active: pathname === '/more' },
+    {
+      label: 'Projects',
+      href: '/projects',
+      icon: Building2,
+      active: pathname === '/projects',
+    },
+    {
+      label: 'More',
+      href: '/more',
+      icon: MoreHorizontal,
+      active: pathname === '/more',
+    },
   ];
 
   return (
@@ -36,7 +44,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-3">
         {items.map((item) => {
           const Icon = item.icon;
           return (

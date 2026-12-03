@@ -63,7 +63,7 @@ export default function SalesCollectionsPage({ params }: { params: { projectId: 
           { label: 'Sales & Collections' },
         ]}
       />
-      <KpiGrid financials={overview.data.financials} variant="compact" />
+      <KpiGrid financials={overview.data.financials} />
       <SectionCard>
         <SegmentedTabs
           value={tab}

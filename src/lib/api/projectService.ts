@@ -27,18 +27,23 @@ import {
 } from '@/lib/api/buildesk/mapSalesDashboard';
 import { unwrapDataRoot } from '@/lib/api/buildesk/pick';
 import { defaultBuildeskProjectId } from '@/lib/api/projectIds';
+import { asOnToTimestampMs } from '@/lib/asOn';
 
 const dashboardCache = new Map<string, { at: number; data: unknown }>();
 const CACHE_MS = 30_000;
 const PROJECT_PAGE_SIZE = 200;
 
-async function fetchSalesDashboard(projectId: string): Promise<unknown> {
+async function fetchSalesDashboard(projectId: string, asOn: string): Promise<unknown> {
   const numericId = toNumericProjectId(projectId);
-  const cacheKey = String(numericId);
+  const asOnMs = asOnToTimestampMs(asOn);
+  const cacheKey = `${numericId}:${asOn}`;
   const cached = dashboardCache.get(cacheKey);
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.data;
 
-  const data = await buildeskGet<unknown>('GetSalesDashboard', { ProjectId: numericId });
+  const data = await buildeskGet<unknown>('GetSalesDashboard', {
+    ProjectId: numericId,
+    AsOnTimeStamp: asOnMs,
+  });
   dashboardCache.set(cacheKey, { at: Date.now(), data });
   return data;
 }
@@ -104,7 +109,7 @@ async function fetchAllProjects(params?: {
 }
 
 async function overviewFromApi(projectId: string, asOn: string): Promise<ProjectOverviewResponse> {
-  const data = await fetchSalesDashboard(projectId);
+  const data = await fetchSalesDashboard(projectId, asOn);
   return mapSalesDashboardToOverview(String(toNumericProjectId(projectId)), asOn, data);
 }
 
@@ -145,13 +150,13 @@ export function getCollectionTrend(
   projectId: string,
   asOn: string,
 ): Promise<CollectionTrendPoint[]> {
-  void asOn;
-  return fetchSalesDashboard(projectId).then((data) => mapCollectionTrend(unwrapDataRoot(data)));
+  return fetchSalesDashboard(projectId, asOn).then((data) =>
+    mapCollectionTrend(unwrapDataRoot(data)),
+  );
 }
 
 export function getInstallmentWise(projectId: string, asOn: string): Promise<InstallmentRow[]> {
-  void asOn;
-  return fetchSalesDashboard(projectId).then((data) => mapInstallments(unwrapDataRoot(data)));
+  return fetchSalesDashboard(projectId, asOn).then((data) => mapInstallments(unwrapDataRoot(data)));
 }
 
 export function getOutstandingTopCustomers(
@@ -159,8 +164,7 @@ export function getOutstandingTopCustomers(
   asOn: string,
   limit: number,
 ): Promise<OutstandingCustomerRow[]> {
-  void asOn;
-  return fetchSalesDashboard(projectId).then((data) =>
+  return fetchSalesDashboard(projectId, asOn).then((data) =>
     mapOutstandingCustomers(unwrapDataRoot(data)).slice(0, limit),
   );
 }
@@ -169,27 +173,32 @@ export function getOutstandingUnitWise(
   projectId: string,
   asOn: string,
 ): Promise<OutstandingUnitRow[]> {
-  void asOn;
-  return fetchSalesDashboard(projectId).then((data) => mapOutstandingUnits(unwrapDataRoot(data)));
+  return fetchSalesDashboard(projectId, asOn).then((data) =>
+    mapOutstandingUnits(unwrapDataRoot(data)),
+  );
 }
 
 export function getOutstandingAgeing(projectId: string, asOn: string): Promise<AgeingBucket[]> {
-  void asOn;
-  return fetchSalesDashboard(projectId).then((data) => mapAgeing(unwrapDataRoot(data)));
+  return fetchSalesDashboard(projectId, asOn).then((data) => mapAgeing(unwrapDataRoot(data)));
 }
 
-export function getConstructionProgress(projectId: string): Promise<ConstructionProgress> {
-  return overviewFromApi(projectId, new Date().toISOString().slice(0, 10)).then((overview) =>
+export function getConstructionProgress(
+  projectId: string,
+  asOn?: string,
+): Promise<ConstructionProgress> {
+  const date = asOn ?? new Date().toISOString().slice(0, 10);
+  return overviewFromApi(projectId, date).then((overview) =>
     overview.construction.stages.length ? overview.construction : emptyConstruction(),
   );
 }
 
-export function getProjectDetails(projectId: string): Promise<ProjectDetails> {
+export function getProjectDetails(projectId: string, asOn?: string): Promise<ProjectDetails> {
   return (async () => {
     const numericId = toNumericProjectId(projectId);
+    const date = asOn ?? new Date().toISOString().slice(0, 10);
     const [listPage, dashboard] = await Promise.all([
       fetchProjectDetailsPage({ projectId: numericId, pageNumber: 1, pageSize: 10 }),
-      fetchSalesDashboard(projectId),
+      fetchSalesDashboard(projectId, date),
     ]);
     return mapProjectDetailsItem(String(numericId), listPage.raw, dashboard);
   })();
