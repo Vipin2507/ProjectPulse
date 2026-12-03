@@ -14,6 +14,8 @@ export function AsOnDatePicker() {
   const selected = parseISO(asOnDate);
   const [month, setMonth] = useState(selected);
   const [open, setOpen] = useState(false);
+  // Fixed upper bound avoids SSR/client timezone drift from startOfToday().
+  const maxYear = 2030;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -24,7 +26,7 @@ export function AsOnDatePicker() {
           aria-label="Choose as-on date"
         >
           <CalendarDays className="h-4 w-4 text-ink-muted" aria-hidden />
-          {formatAsOn(asOnDate)}
+          <span suppressHydrationWarning>{formatAsOn(asOnDate)}</span>
           <ChevronDown className="h-4 w-4 text-ink-muted" aria-hidden />
         </button>
       </PopoverTrigger>
@@ -36,7 +38,7 @@ export function AsOnDatePicker() {
           onMonthChange={setMonth}
           captionLayout="dropdown-buttons"
           fromYear={2018}
-          toYear={startOfToday().getFullYear()}
+          toYear={maxYear}
           disabled={{ after: startOfToday() }}
           onSelect={(date) => {
             if (!date) return;

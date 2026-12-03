@@ -1,6 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useIsClient } from '@/hooks/useIsClient';
 import {
   getOutstandingAgeing,
   getOutstandingTopCustomers,
@@ -8,7 +9,8 @@ import {
 } from '@/lib/api/projectService';
 
 export function useOutstanding(projectId: string, asOn: string, limit: number) {
-  const enabled = typeof window !== 'undefined' && Boolean(projectId);
+  const isClient = useIsClient();
+  const enabled = isClient && Boolean(projectId);
   const customers = useQuery({
     queryKey: ['project', projectId, 'outstanding', 'customers', asOn, limit],
     queryFn: () => getOutstandingTopCustomers(projectId, asOn, limit),
