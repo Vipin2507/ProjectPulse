@@ -23,14 +23,25 @@ Open [http://localhost:3000](http://localhost:3000) — redirects to `/projects`
 Copy `.env.example` to `.env.local`:
 
 ```
-NEXT_PUBLIC_USE_MOCK=true
-NEXT_PUBLIC_API_BASE_URL=
+NEXT_PUBLIC_USE_MOCK=false
+NEXT_PUBLIC_API_BASE_URL=https://buildeskerp.azurewebsites.net
+NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID=706
+# BUILDESK_AUTH_TOKEN=   # server-only, attached by /api/buildesk proxy
 ```
 
-- `NEXT_PUBLIC_USE_MOCK=true` — use the local mock service (default).
-- `NEXT_PUBLIC_USE_MOCK=false` — every call goes through `src/lib/api/client.ts` to `NEXT_PUBLIC_API_BASE_URL`.
+- `NEXT_PUBLIC_USE_MOCK=true` — local screenshot mock data.
+- `NEXT_PUBLIC_USE_MOCK=false` — live Buildesk ERP via `GetSalesDashboard?jsonData={"ProjectId":…}`.
+- Browser calls go to `/api/buildesk/*` (Next.js proxy) so `BUILDESK_AUTH_TOKEN` stays server-side.
 
-Force a mock failure for error-state testing: append `?fail=1` to any page URL.
+Force a mock failure for error-state testing (mock mode only): append `?fail=1`.
+
+### Live API
+
+Primary endpoint:
+
+`GET {API_BASE}/api/GetSalesDashboard?jsonData={"ProjectId":706}`
+
+Mapped in `src/lib/api/buildesk/mapSalesDashboard.ts` into the ProjectPulse overview model. Open `/projects/706` after switching mock off.
 
 ## Scripts
 

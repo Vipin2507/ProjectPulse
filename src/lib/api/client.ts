@@ -9,8 +9,9 @@ export class ApiError extends Error {
 }
 
 function getAuthToken(): string | null {
-  // TODO: wire real auth
-  return null;
+  // Browser calls go through /api/buildesk which attaches BUILDESK_AUTH_TOKEN server-side.
+  // Keep this stub for any direct client.ts usage.
+  return process.env.NEXT_PUBLIC_BUILDESK_AUTH_TOKEN ?? null;
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {

@@ -13,8 +13,17 @@ import type {
   ProjectSummary,
   UnitInventoryRow,
 } from '@/types/project';
-import { request } from './client';
-import { endpoints } from './endpoints';
+import { buildeskGet, toNumericProjectId } from '@/lib/api/buildesk/client';
+import {
+  mapAgeing,
+  mapCollectionTrend,
+  mapInstallments,
+  mapOutstandingCustomers,
+  mapOutstandingUnits,
+  mapSalesDashboardToOverview,
+  mapSalesDashboardToSummary,
+} from '@/lib/api/buildesk/mapSalesDashboard';
+import { unwrapDataRoot } from '@/lib/api/buildesk/pick';
 import {
   getAreaStatement as mockArea,
   getParkingInventory as mockParking,
@@ -36,12 +45,63 @@ import { withMock } from './mock/delay';
 
 const useMock = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
 
+const dashboardCache = new Map<string, { at: number; data: unknown }>();
+const CACHE_MS = 30_000;
+
+async function fetchSalesDashboard(projectId: string): Promise<unknown> {
+  const numericId = toNumericProjectId(projectId);
+  const cacheKey = String(numericId);
+  const cached = dashboardCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.data;
+
+  const data = await buildeskGet<unknown>('GetSalesDashboard', { ProjectId: numericId });
+  dashboardCache.set(cacheKey, { at: Date.now(), data });
+  return data;
+}
+
+async function overviewFromApi(projectId: string, asOn: string): Promise<ProjectOverviewResponse> {
+  const data = await fetchSalesDashboard(projectId);
+  return mapSalesDashboardToOverview(String(toNumericProjectId(projectId)), asOn, data);
+}
+
 export function getProjects(params: {
   status?: ProjectStatus;
   search?: string;
 }): Promise<ProjectSummary[]> {
   if (useMock) return withMock(() => listProjects(params));
-  return request<ProjectSummary[]>(endpoints.projects(params));
+
+  return (async () => {
+    const defaultId = process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? '706';
+    try {
+      const data = await fetchSalesDashboard(defaultId);
+      const summary = mapSalesDashboardToSummary(defaultId, data);
+      const search = params.search?.trim().toLowerCase();
+      const rows = [summary].filter((project) => {
+        if (params.status && project.status !== params.status) return false;
+        if (!search) return true;
+        return (
+          project.name.toLowerCase().includes(search) ||
+          project.city.toLowerCase().includes(search)
+        );
+      });
+      return rows;
+    } catch {
+      // GetProjects is auth-gated on Buildesk; keep a discoverable card for the configured id.
+      return [
+        {
+          id: defaultId,
+          name: `Project ${defaultId}`,
+          shortName: `Project ${defaultId}`,
+          status: 'Active',
+          city: '—',
+          totalUnits: 0,
+          totalParking: 0,
+          completionPercent: 0,
+          imageUrl: null,
+        },
+      ];
+    }
+  })();
 }
 
 export function getProjectOverview(
@@ -49,12 +109,12 @@ export function getProjectOverview(
   asOn: string,
 ): Promise<ProjectOverviewResponse> {
   if (useMock) return mockOverview(projectId, asOn);
-  return request<ProjectOverviewResponse>(endpoints.overview(projectId, asOn));
+  return overviewFromApi(projectId, asOn);
 }
 
 export function getUnitInventory(projectId: string, asOn: string): Promise<UnitInventoryRow[]> {
   if (useMock) return mockUnits(projectId, asOn);
-  return request<UnitInventoryRow[]>(endpoints.unitInventory(projectId, asOn));
+  return overviewFromApi(projectId, asOn).then((overview) => overview.unitInventory);
 }
 
 export function getParkingInventory(
@@ -62,12 +122,12 @@ export function getParkingInventory(
   asOn: string,
 ): Promise<ParkingInventoryRow[]> {
   if (useMock) return mockParking(projectId, asOn);
-  return request<ParkingInventoryRow[]>(endpoints.parkingInventory(projectId, asOn));
+  return overviewFromApi(projectId, asOn).then((overview) => overview.parkingInventory);
 }
 
 export function getAreaStatement(projectId: string, asOn: string): Promise<AreaStatementRow[]> {
   if (useMock) return mockArea(projectId, asOn);
-  return request<AreaStatementRow[]>(endpoints.areaStatement(projectId, asOn));
+  return overviewFromApi(projectId, asOn).then((overview) => overview.areaStatement);
 }
 
 export function getCollectionTrend(
@@ -75,12 +135,14 @@ export function getCollectionTrend(
   asOn: string,
 ): Promise<CollectionTrendPoint[]> {
   if (useMock) return mockTrend(projectId, asOn);
-  return request<CollectionTrendPoint[]>(endpoints.collectionTrend(projectId, asOn));
+  void asOn;
+  return fetchSalesDashboard(projectId).then((data) => mapCollectionTrend(unwrapDataRoot(data)));
 }
 
 export function getInstallmentWise(projectId: string, asOn: string): Promise<InstallmentRow[]> {
   if (useMock) return mockInstallments(projectId, asOn);
-  return request<InstallmentRow[]>(endpoints.installments(projectId, asOn));
+  void asOn;
+  return fetchSalesDashboard(projectId).then((data) => mapInstallments(unwrapDataRoot(data)));
 }
 
 export function getOutstandingTopCustomers(
@@ -89,8 +151,9 @@ export function getOutstandingTopCustomers(
   limit: number,
 ): Promise<OutstandingCustomerRow[]> {
   if (useMock) return mockCustomers(projectId, asOn, limit);
-  return request<OutstandingCustomerRow[]>(
-    endpoints.outstandingCustomers(projectId, asOn, limit),
+  void asOn;
+  return fetchSalesDashboard(projectId).then((data) =>
+    mapOutstandingCustomers(unwrapDataRoot(data)).slice(0, limit),
   );
 }
 
@@ -99,20 +162,26 @@ export function getOutstandingUnitWise(
   asOn: string,
 ): Promise<OutstandingUnitRow[]> {
   if (useMock) return mockOutstandingUnits(projectId, asOn);
-  return request<OutstandingUnitRow[]>(endpoints.outstandingUnits(projectId, asOn));
+  void asOn;
+  return fetchSalesDashboard(projectId).then((data) => mapOutstandingUnits(unwrapDataRoot(data)));
 }
 
 export function getOutstandingAgeing(projectId: string, asOn: string): Promise<AgeingBucket[]> {
   if (useMock) return mockAgeing(projectId, asOn);
-  return request<AgeingBucket[]>(endpoints.outstandingAgeing(projectId, asOn));
+  void asOn;
+  return fetchSalesDashboard(projectId).then((data) => mapAgeing(unwrapDataRoot(data)));
 }
 
 export function getConstructionProgress(projectId: string): Promise<ConstructionProgress> {
   if (useMock) return mockConstruction(projectId);
-  return request<ConstructionProgress>(endpoints.construction(projectId));
+  return overviewFromApi(projectId, new Date().toISOString().slice(0, 10)).then(
+    (overview) => overview.construction,
+  );
 }
 
 export function getProjectDetails(projectId: string): Promise<ProjectDetails> {
   if (useMock) return withMock(() => requireProject(projectId));
-  return request<ProjectDetails>(endpoints.project(projectId));
+  return overviewFromApi(projectId, new Date().toISOString().slice(0, 10)).then(
+    (overview) => overview.project,
+  );
 }

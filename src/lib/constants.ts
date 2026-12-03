@@ -51,7 +51,10 @@ export const FILTER_TO_STATUS: Record<Exclude<ProjectFilter, 'All'>, ProjectStat
   Completed: 'Completed',
 };
 
-export const DEFAULT_PROJECT_ID = 'proj-a';
+export const DEFAULT_PROJECT_ID =
+  process.env.NEXT_PUBLIC_USE_MOCK === 'true'
+    ? 'proj-a'
+    : (process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? '706');
 
 export function projectBasePath(projectId: string): string {
   return `/projects/${projectId}`;
