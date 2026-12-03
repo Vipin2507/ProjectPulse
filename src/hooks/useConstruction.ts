@@ -9,5 +9,6 @@ export function useConstruction(projectId: string) {
     queryFn: () => getConstructionProgress(projectId),
     staleTime: 60_000,
     retry: 1,
+    enabled: typeof window !== 'undefined' && Boolean(projectId),
   });
 }

@@ -1,10 +1,12 @@
 import { ApiError } from '@/lib/api/client';
-import { buildeskRequestUrl } from '@/lib/api/buildesk/config';
 import type { BuildeskEnvelope } from '@/lib/api/buildesk/types';
 
 /**
- * Calls: {{url}}/GetSalesDashboard?jsonData={"ProjectId":704,"ApiKey":"..."}
- * Browser → /api/buildesk (proxy injects ApiKey). Server → Buildesk directly.
+ * Browser + shared app code always call the Next.js proxy.
+ * The proxy (Route Handler) injects BUILDESK_API_KEY — never read the key here.
+ *
+ *   /api/buildesk/GetSalesDashboard?jsonData={"ProjectId":704}
+ * → {{url}}/GetSalesDashboard?jsonData={"ProjectId":704,"ApiKey":"..."}
  */
 export async function buildeskGetEnvelope<T>(
   endpoint: string,
@@ -13,10 +15,7 @@ export async function buildeskGetEnvelope<T>(
 ): Promise<BuildeskEnvelope<T>> {
   const path = endpoint.replace(/^\//, '');
   const params = new URLSearchParams({ jsonData: JSON.stringify(jsonData) });
-  const url =
-    typeof window !== 'undefined'
-      ? `/api/buildesk/${path}?${params.toString()}`
-      : buildeskRequestUrl(path, jsonData);
+  const url = `/api/buildesk/${path}?${params.toString()}`;
 
   let response: Response;
   try {

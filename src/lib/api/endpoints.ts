@@ -1,19 +1,17 @@
-import { buildeskRequestUrl } from '@/lib/api/buildesk/config';
-
-/** Postman: {{url}}/GetSalesDashboard?jsonData={"ProjectId":706} */
+/** Relative proxy paths — ApiKey is injected by /api/buildesk. */
 export const endpoints = {
   salesDashboard: (projectId: number) =>
-    buildeskRequestUrl('GetSalesDashboard', { ProjectId: projectId }),
+    `/api/buildesk/GetSalesDashboard?jsonData=${encodeURIComponent(JSON.stringify({ ProjectId: projectId }))}`,
   unitTypewise: (projectId: number) =>
-    buildeskRequestUrl('GetDashboardUnitTypewise', { ProjectId: projectId }),
+    `/api/buildesk/GetDashboardUnitTypewise?jsonData=${encodeURIComponent(JSON.stringify({ ProjectId: projectId }))}`,
   carpetArea: (projectId: number) =>
-    buildeskRequestUrl('GetDashboardCarpetArea', { ProjectId: projectId }),
+    `/api/buildesk/GetDashboardCarpetArea?jsonData=${encodeURIComponent(JSON.stringify({ ProjectId: projectId }))}`,
   unitStatuswise: (projectId: number) =>
-    buildeskRequestUrl('GetDashboardUnitStatuswise', { ProjectId: projectId }),
+    `/api/buildesk/GetDashboardUnitStatuswise?jsonData=${encodeURIComponent(JSON.stringify({ ProjectId: projectId }))}`,
   monthlySales: (projectId: number) =>
-    buildeskRequestUrl('GetDashboardMonthlySales', { ProjectId: projectId }),
+    `/api/buildesk/GetDashboardMonthlySales?jsonData=${encodeURIComponent(JSON.stringify({ ProjectId: projectId }))}`,
   projectHeader: (projectId: number) =>
-    buildeskRequestUrl('GetDashboardProjectHeader', { ProjectId: projectId }),
+    `/api/buildesk/GetDashboardProjectHeader?jsonData=${encodeURIComponent(JSON.stringify({ ProjectId: projectId }))}`,
   constructionHeader: (projectId: number) =>
-    buildeskRequestUrl('GetConstructionDashboardHeader', { ProjectId: projectId }),
+    `/api/buildesk/GetConstructionDashboardHeader?jsonData=${encodeURIComponent(JSON.stringify({ ProjectId: projectId }))}`,
 };

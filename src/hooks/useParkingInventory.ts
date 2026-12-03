@@ -9,5 +9,6 @@ export function useParkingInventory(projectId: string, asOn: string) {
     queryFn: () => getParkingInventory(projectId, asOn),
     staleTime: 60_000,
     retry: 1,
+    enabled: typeof window !== 'undefined' && Boolean(projectId),
   });
 }

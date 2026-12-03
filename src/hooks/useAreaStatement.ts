@@ -9,5 +9,6 @@ export function useAreaStatement(projectId: string, asOn: string) {
     queryFn: () => getAreaStatement(projectId, asOn),
     staleTime: 60_000,
     retry: 1,
+    enabled: typeof window !== 'undefined' && Boolean(projectId),
   });
 }

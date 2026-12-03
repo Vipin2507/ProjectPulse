@@ -10,5 +10,7 @@ export function useProjects(params: { status?: ProjectStatus; search?: string } 
     queryFn: () => getProjects(params),
     staleTime: 5 * 60_000,
     retry: 1,
+    // Only fetch in the browser so /api/buildesk can inject the server-only ApiKey.
+    enabled: typeof window !== 'undefined',
   });
 }
