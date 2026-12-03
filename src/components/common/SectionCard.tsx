@@ -20,7 +20,7 @@ export function SectionCard({
     <Card className={cn('min-w-0', className)}>
       {title ? (
         <CardHeader className="shrink-0">
-          <CardTitle className="truncate text-base font-bold tracking-[-0.02em] sm:text-lg">
+          <CardTitle className="text-base font-bold tracking-[-0.02em] sm:text-lg">
             {title}
           </CardTitle>
           {action}

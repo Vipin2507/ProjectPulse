@@ -65,7 +65,7 @@ export function ProjectSwitcher({ className }: { className?: string }) {
           }}
         >
           <SelectTrigger
-            className="min-w-0 flex-1 border-line bg-surface focus:ring-2 focus:ring-brand-500 lg:min-w-[240px]"
+            className="min-w-0 flex-1 border-line bg-surface focus:ring-2 focus:ring-brand-500 lg:min-w-[280px] xl:min-w-[360px]"
             aria-label="Select project"
           >
             <SelectValue placeholder="Select project" />

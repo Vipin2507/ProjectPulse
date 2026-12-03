@@ -23,7 +23,7 @@ function Meta({
       )}
     >
       <p className="text-micro text-ink-muted">{label}</p>
-      <p className="truncate text-base font-semibold tabular-nums text-ink">{value}</p>
+      <p className="break-words text-base font-semibold tabular-nums text-ink">{value}</p>
     </div>
   );
 }

@@ -4,7 +4,9 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { DashboardToolbar } from '@/components/layout/DashboardToolbar';
+import { SHELL_WIDTH } from '@/lib/layout';
 import { currentProjectId } from '@/lib/routes';
+import { cn } from '@/lib/utils';
 import { useUiStore } from '@/store/uiStore';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -27,7 +29,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <DashboardToolbar />
       <main
         id="main"
-        className="mx-auto w-full max-w-7xl flex-1 px-phi-3 py-phi-3 pb-24 sm:px-phi-4 sm:py-phi-4 lg:pb-phi-4"
+        className={cn(
+          SHELL_WIDTH,
+          'flex-1 px-phi-3 py-phi-3 pb-24 sm:px-phi-4 sm:py-phi-4 lg:px-8 lg:pb-phi-4 xl:px-10',
+        )}
       >
         {children}
       </main>
