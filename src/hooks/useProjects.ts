@@ -8,7 +8,7 @@ export function useProjects(params: { status?: ProjectStatus; search?: string } 
   return useQuery({
     queryKey: ['projects', params.status ?? 'all', params.search ?? ''],
     queryFn: () => getProjects(params),
-    staleTime: 60_000,
+    staleTime: 5 * 60_000,
     retry: 1,
   });
 }

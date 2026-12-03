@@ -1,18 +1,18 @@
 import { ApiError } from '@/lib/api/client';
-import { buildeskRequestUrl, withApiKey } from '@/lib/api/buildesk/config';
+import { buildeskRequestUrl } from '@/lib/api/buildesk/config';
 import type { BuildeskEnvelope } from '@/lib/api/buildesk/types';
 
 /**
  * Calls: {{url}}/GetSalesDashboard?jsonData={"ProjectId":704,"ApiKey":"..."}
+ * Browser → /api/buildesk (proxy injects ApiKey). Server → Buildesk directly.
  */
-export async function buildeskGet<T>(
+export async function buildeskGetEnvelope<T>(
   endpoint: string,
   jsonData: Record<string, unknown> = {},
   init?: RequestInit,
-): Promise<T> {
+): Promise<BuildeskEnvelope<T>> {
   const path = endpoint.replace(/^\//, '');
-  const payload = withApiKey(jsonData);
-  const params = new URLSearchParams({ jsonData: JSON.stringify(payload) });
+  const params = new URLSearchParams({ jsonData: JSON.stringify(jsonData) });
   const url =
     typeof window !== 'undefined'
       ? `/api/buildesk/${path}?${params.toString()}`
@@ -62,7 +62,16 @@ export async function buildeskGet<T>(
     throw new ApiError(response.status || 500, message || 'Buildesk returned no data');
   }
 
-  return successEnvelope.Data;
+  return successEnvelope;
+}
+
+export async function buildeskGet<T>(
+  endpoint: string,
+  jsonData: Record<string, unknown> = {},
+  init?: RequestInit,
+): Promise<T> {
+  const envelope = await buildeskGetEnvelope<T>(endpoint, jsonData, init);
+  return envelope.Data;
 }
 
 export function toNumericProjectId(projectId: string): number {
@@ -75,9 +84,6 @@ export function toNumericProjectId(projectId: string): number {
     } catch {
       // ignore malformed map
     }
-  }
-  if (projectId === 'proj-a') {
-    return Number(process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? 704);
   }
   const n = Number(projectId);
   if (!Number.isFinite(n)) {

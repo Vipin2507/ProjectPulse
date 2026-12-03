@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { Loader2, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useProjects } from '@/hooks/useProjects';
 import { DEFAULT_PROJECT_ID } from '@/lib/constants';
@@ -11,7 +13,7 @@ import { cn } from '@/lib/utils';
 export function ProjectSwitcher({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { data } = useProjects();
+  const { data, isFetching, isError, refetch } = useProjects();
   const fromUrl = currentProjectId(pathname);
   const projects = data ?? [];
   const current =
@@ -26,27 +28,54 @@ export function ProjectSwitcher({ className }: { className?: string }) {
     }
   }, [fromUrl, current, pathname, projects.length, router]);
 
-  if (!projects.length) {
-    return <div className={cn('h-10 animate-pulse rounded-lg border border-line bg-white', className)} />;
-  }
-
   return (
-    <Select
-      value={current}
-      onValueChange={(nextId) => {
-        if (nextId !== current) router.push(replaceProjectId(pathname, nextId));
-      }}
-    >
-      <SelectTrigger className={cn('w-[220px]', className)} aria-label="Select project">
-        <SelectValue placeholder="Select project" />
-      </SelectTrigger>
-      <SelectContent>
-        {projects.map((project) => (
-          <SelectItem key={project.id} value={project.id}>
-            {project.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className={cn('flex min-w-0 items-center gap-2', className)}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="shrink-0"
+        disabled={isFetching}
+        onClick={() => void refetch()}
+        aria-label="Fetch all projects"
+      >
+        {isFetching ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <RefreshCw className="h-3.5 w-3.5" />
+        )}
+        Fetch
+      </Button>
+
+      {isError && !projects.length ? (
+        <div className="h-10 min-w-0 flex-1 rounded-lg border border-danger/30 bg-white px-3 text-sm leading-10 text-danger">
+          Could not load projects
+        </div>
+      ) : !projects.length ? (
+        <div className="h-10 min-w-0 flex-1 animate-pulse rounded-lg border border-line bg-white" />
+      ) : (
+        <Select
+          value={current}
+          onValueChange={(nextId) => {
+            if (nextId === current) return;
+            const nextPath = fromUrl
+              ? replaceProjectId(pathname, nextId)
+              : `/projects/${nextId}`;
+            router.push(nextPath);
+          }}
+        >
+          <SelectTrigger className="min-w-0 flex-1 lg:w-[240px]" aria-label="Select project">
+            <SelectValue placeholder="Select project" />
+          </SelectTrigger>
+          <SelectContent className="max-h-80">
+            {projects.map((project) => (
+              <SelectItem key={project.id} value={project.id}>
+                {project.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </div>
   );
 }

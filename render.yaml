@@ -13,11 +13,10 @@ services:
         value: '20.18.1'
       - key: NEXT_TELEMETRY_DISABLED
         value: '1'
-      - key: NEXT_PUBLIC_USE_MOCK
-        value: 'false'
       - key: NEXT_PUBLIC_API_BASE_URL
         value: 'https://buildeskerp.azurewebsites.net/api'
       - key: NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID
         value: '704'
+      # Same ApiKey as Postman jsonData — required for /api/buildesk proxy
       - key: BUILDESK_API_KEY
-        sync: false
+        value: '1BEA8A30-1148-40F2-9616-5A14A97C6601'

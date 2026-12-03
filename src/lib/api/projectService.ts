@@ -13,7 +13,7 @@ import type {
   ProjectSummary,
   UnitInventoryRow,
 } from '@/types/project';
-import { buildeskGet, toNumericProjectId } from '@/lib/api/buildesk/client';
+import { buildeskGet, buildeskGetEnvelope, toNumericProjectId } from '@/lib/api/buildesk/client';
 import {
   emptyConstruction,
   mapAgeing,
@@ -27,29 +27,10 @@ import {
 } from '@/lib/api/buildesk/mapSalesDashboard';
 import { unwrapDataRoot } from '@/lib/api/buildesk/pick';
 import { defaultBuildeskProjectId } from '@/lib/api/projectIds';
-import {
-  getAreaStatement as mockArea,
-  getParkingInventory as mockParking,
-  getProjectOverview as mockOverview,
-  getUnitInventory as mockUnits,
-} from './mock/overview';
-import {
-  getCollectionTrend as mockTrend,
-  getInstallmentWise as mockInstallments,
-} from './mock/collections';
-import { getConstructionProgress as mockConstruction } from './mock/construction';
-import {
-  getOutstandingAgeing as mockAgeing,
-  getOutstandingTopCustomers as mockCustomers,
-  getOutstandingUnitWise as mockOutstandingUnits,
-} from './mock/outstanding';
-import { listProjects, requireProject } from './mock/projects';
-import { withMock } from './mock/delay';
-
-const useMock = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
 
 const dashboardCache = new Map<string, { at: number; data: unknown }>();
 const CACHE_MS = 30_000;
+const PROJECT_PAGE_SIZE = 200;
 
 async function fetchSalesDashboard(projectId: string): Promise<unknown> {
   const numericId = toNumericProjectId(projectId);
@@ -62,19 +43,63 @@ async function fetchSalesDashboard(projectId: string): Promise<unknown> {
   return data;
 }
 
-async function fetchProjectDetailsList(params?: {
+async function fetchProjectDetailsPage(params: {
   projectId?: number;
   search?: string;
-  pageNumber?: number;
-  pageSize?: number;
-}): Promise<unknown> {
-  return buildeskGet<unknown>('GetProjectDetailsV1', {
+  pageNumber: number;
+  pageSize: number;
+}): Promise<{ raw: unknown; rows: ProjectSummary[]; total: number }> {
+  const envelope = await buildeskGetEnvelope<unknown>('GetProjectDetailsV1', {
     FromDate: 0,
     ToDate: 0,
-    PageNumber: params?.pageNumber ?? 1,
-    PageSize: params?.pageSize ?? 50,
-    ProjectId: params?.projectId ?? 0,
-    Keyword: params?.search ?? '',
+    PageNumber: params.pageNumber,
+    PageSize: params.pageSize,
+    ProjectId: params.projectId ?? 0,
+    Keyword: params.search ?? '',
+  });
+
+  const pagination =
+    envelope.Pagination && typeof envelope.Pagination === 'object'
+      ? (envelope.Pagination as Record<string, unknown>)
+      : null;
+  const total = Number(pagination?.Count ?? 0);
+
+  return {
+    raw: envelope.Data,
+    rows: mapProjectDetailsList(envelope.Data),
+    total: Number.isFinite(total) ? total : 0,
+  };
+}
+
+/** Fetches every page of GetProjectDetailsV1 (ProjectId: 0). */
+async function fetchAllProjects(params?: {
+  search?: string;
+}): Promise<ProjectSummary[]> {
+  const first = await fetchProjectDetailsPage({
+    search: params?.search,
+    pageNumber: 1,
+    pageSize: PROJECT_PAGE_SIZE,
+  });
+
+  const all = [...first.rows];
+  const total = first.total || first.rows.length;
+  const pages = Math.max(1, Math.ceil(total / PROJECT_PAGE_SIZE));
+
+  for (let page = 2; page <= pages; page += 1) {
+    const next = await fetchProjectDetailsPage({
+      search: params?.search,
+      pageNumber: page,
+      pageSize: PROJECT_PAGE_SIZE,
+    });
+    all.push(...next.rows);
+    if (next.rows.length === 0) break;
+  }
+
+  const seen = new Set<string>();
+  return all.filter((project) => {
+    if (seen.has(project.id)) return false;
+    seen.add(project.id);
+    return true;
   });
 }
 
@@ -87,15 +112,8 @@ export function getProjects(params: {
   status?: ProjectStatus;
   search?: string;
 }): Promise<ProjectSummary[]> {
-  if (useMock) return withMock(() => listProjects(params));
-
   return (async () => {
-    const data = await fetchProjectDetailsList({
-      search: params.search,
-      pageNumber: 1,
-      pageSize: 50,
-    });
-    let rows = mapProjectDetailsList(data);
+    let rows = await fetchAllProjects({ search: params.search });
     if (params.status) rows = rows.filter((project) => project.status === params.status);
     return rows;
   })();
@@ -105,12 +123,10 @@ export function getProjectOverview(
   projectId: string,
   asOn: string,
 ): Promise<ProjectOverviewResponse> {
-  if (useMock) return mockOverview(projectId, asOn);
   return overviewFromApi(projectId, asOn);
 }
 
 export function getUnitInventory(projectId: string, asOn: string): Promise<UnitInventoryRow[]> {
-  if (useMock) return mockUnits(projectId, asOn);
   return overviewFromApi(projectId, asOn).then((overview) => overview.unitInventory);
 }
 
@@ -118,12 +134,10 @@ export function getParkingInventory(
   projectId: string,
   asOn: string,
 ): Promise<ParkingInventoryRow[]> {
-  if (useMock) return mockParking(projectId, asOn);
   return overviewFromApi(projectId, asOn).then((overview) => overview.parkingInventory);
 }
 
 export function getAreaStatement(projectId: string, asOn: string): Promise<AreaStatementRow[]> {
-  if (useMock) return mockArea(projectId, asOn);
   return overviewFromApi(projectId, asOn).then((overview) => overview.areaStatement);
 }
 
@@ -131,13 +145,11 @@ export function getCollectionTrend(
   projectId: string,
   asOn: string,
 ): Promise<CollectionTrendPoint[]> {
-  if (useMock) return mockTrend(projectId, asOn);
   void asOn;
   return fetchSalesDashboard(projectId).then((data) => mapCollectionTrend(unwrapDataRoot(data)));
 }
 
 export function getInstallmentWise(projectId: string, asOn: string): Promise<InstallmentRow[]> {
-  if (useMock) return mockInstallments(projectId, asOn);
   void asOn;
   return fetchSalesDashboard(projectId).then((data) => mapInstallments(unwrapDataRoot(data)));
 }
@@ -147,7 +159,6 @@ export function getOutstandingTopCustomers(
   asOn: string,
   limit: number,
 ): Promise<OutstandingCustomerRow[]> {
-  if (useMock) return mockCustomers(projectId, asOn, limit);
   void asOn;
   return fetchSalesDashboard(projectId).then((data) =>
     mapOutstandingCustomers(unwrapDataRoot(data)).slice(0, limit),
@@ -158,33 +169,29 @@ export function getOutstandingUnitWise(
   projectId: string,
   asOn: string,
 ): Promise<OutstandingUnitRow[]> {
-  if (useMock) return mockOutstandingUnits(projectId, asOn);
   void asOn;
   return fetchSalesDashboard(projectId).then((data) => mapOutstandingUnits(unwrapDataRoot(data)));
 }
 
 export function getOutstandingAgeing(projectId: string, asOn: string): Promise<AgeingBucket[]> {
-  if (useMock) return mockAgeing(projectId, asOn);
   void asOn;
   return fetchSalesDashboard(projectId).then((data) => mapAgeing(unwrapDataRoot(data)));
 }
 
 export function getConstructionProgress(projectId: string): Promise<ConstructionProgress> {
-  if (useMock) return mockConstruction(projectId);
   return overviewFromApi(projectId, new Date().toISOString().slice(0, 10)).then((overview) =>
     overview.construction.stages.length ? overview.construction : emptyConstruction(),
   );
 }
 
 export function getProjectDetails(projectId: string): Promise<ProjectDetails> {
-  if (useMock) return withMock(() => requireProject(projectId));
   return (async () => {
     const numericId = toNumericProjectId(projectId);
-    const [listData, dashboard] = await Promise.all([
-      fetchProjectDetailsList({ projectId: numericId, pageSize: 10 }),
+    const [listPage, dashboard] = await Promise.all([
+      fetchProjectDetailsPage({ projectId: numericId, pageNumber: 1, pageSize: 10 }),
       fetchSalesDashboard(projectId),
     ]);
-    return mapProjectDetailsItem(String(numericId), listData, dashboard);
+    return mapProjectDetailsItem(String(numericId), listPage.raw, dashboard);
   })();
 }
 
