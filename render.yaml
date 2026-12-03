@@ -16,7 +16,7 @@ services:
       - key: NEXT_PUBLIC_USE_MOCK
         value: 'false'
       - key: NEXT_PUBLIC_API_BASE_URL
-        value: 'https://buildeskerp.azurewebsites.net'
+        value: 'https://buildeskerp.azurewebsites.net/api'
       - key: NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID
         value: '706'
       - key: BUILDESK_AUTH_TOKEN

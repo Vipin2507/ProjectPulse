@@ -1,24 +1,22 @@
 import { ApiError } from '@/lib/api/client';
+import { buildeskRequestUrl } from '@/lib/api/buildesk/config';
 import type { BuildeskEnvelope } from '@/lib/api/buildesk/types';
 
-function apiBase(): string {
-  // Prefer same-origin proxy so server-side auth tokens stay private.
-  if (typeof window !== 'undefined') return '/api/buildesk';
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://buildeskerp.azurewebsites.net';
-  return `${base.replace(/\/$/, '')}/api`;
-}
-
-export function buildeskJsonData(payload: Record<string, unknown>): string {
-  return JSON.stringify(payload);
-}
-
+/**
+ * Calls: {{url}}/GetSalesDashboard?jsonData={"ProjectId":706}
+ * where {{url}} = NEXT_PUBLIC_API_BASE_URL (…/api).
+ */
 export async function buildeskGet<T>(
   endpoint: string,
   jsonData: Record<string, unknown>,
   init?: RequestInit,
 ): Promise<T> {
-  const params = new URLSearchParams({ jsonData: buildeskJsonData(jsonData) });
-  const url = `${apiBase()}/${endpoint.replace(/^\//, '')}?${params.toString()}`;
+  const path = endpoint.replace(/^\//, '');
+  const params = new URLSearchParams({ jsonData: JSON.stringify(jsonData) });
+  const url =
+    typeof window !== 'undefined'
+      ? `/api/buildesk/${path}?${params.toString()}`
+      : buildeskRequestUrl(path, jsonData);
 
   let response: Response;
   try {
@@ -55,7 +53,6 @@ export async function buildeskGet<T>(
     );
   }
 
-  // Some endpoints return a bare 401 body without the Success envelope.
   if (envelope && typeof envelope === 'object' && 'Message' in envelope && !('Success' in envelope)) {
     throw new ApiError(response.status || 401, message || 'Authorization denied');
   }

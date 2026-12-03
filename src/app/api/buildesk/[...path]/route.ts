@@ -1,24 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { buildeskUrlBase } from '@/lib/api/buildesk/config';
 
 export const dynamic = 'force-dynamic';
 
-function upstreamBase(): string {
-  return (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://buildeskerp.azurewebsites.net').replace(
-    /\/$/,
-    '',
-  );
-}
-
+/**
+ * Proxies browser calls to Buildesk:
+ *   /api/buildesk/GetSalesDashboard?jsonData={"ProjectId":706}
+ * → {{url}}/GetSalesDashboard?jsonData={"ProjectId":706}
+ */
 async function proxy(request: NextRequest, path: string[]) {
   const endpoint = path.join('/');
-  const incoming = request.nextUrl.searchParams;
-  const upstream = new URL(`${upstreamBase()}/api/${endpoint}`);
-  incoming.forEach((value, key) => upstream.searchParams.set(key, value));
+  const upstream = new URL(`${buildeskUrlBase()}/${endpoint}`);
+  request.nextUrl.searchParams.forEach((value, key) => {
+    upstream.searchParams.set(key, value);
+  });
 
   const headers = new Headers();
   headers.set('Accept', 'application/json');
 
-  // Server-only auth — never expose BUILDESK_AUTH_TOKEN to the browser.
   const token = process.env.BUILDESK_AUTH_TOKEN || process.env.NEXT_PUBLIC_BUILDESK_AUTH_TOKEN;
   if (token) {
     headers.set('Authorization', token.startsWith('Bearer ') ? token : `Bearer ${token}`);
