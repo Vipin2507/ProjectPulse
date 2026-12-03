@@ -11,7 +11,7 @@ import { DonutCard, toDonutData } from '@/components/dashboard/DonutCard';
 import { useAreaStatement } from '@/hooks/useAreaStatement';
 import { useProjects } from '@/hooks/useProjects';
 import { errorMessage } from '@/lib/api/client';
-import { UNIT_LEGEND_ORDER, UNIT_TYPE_COLORS } from '@/lib/constants';
+import { chartColorFor } from '@/lib/constants';
 import { formatIndianNumber, sum } from '@/lib/format';
 import { useUiStore } from '@/store/uiStore';
 
@@ -36,10 +36,10 @@ export default function AreaPage({ params }: { params: { projectId: string } }) 
   const rows = query.data;
   const total = sum(rows.map((row) => row.totalArea));
   const data = toDonutData(
-    UNIT_LEGEND_ORDER.map((unitType) => ({
-      name: unitType,
-      value: rows.find((row) => row.unitType === unitType)?.totalArea ?? 0,
-      color: UNIT_TYPE_COLORS[unitType],
+    rows.map((row, index) => ({
+      name: row.unitType,
+      value: row.totalArea,
+      color: chartColorFor(row.unitType, index),
     })),
   );
 

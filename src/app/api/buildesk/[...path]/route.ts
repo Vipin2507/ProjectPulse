@@ -1,34 +1,64 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildeskUrlBase } from '@/lib/api/buildesk/config';
+import { buildeskApiKey, buildeskUrlBase, withApiKey } from '@/lib/api/buildesk/config';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Proxies browser calls to Buildesk:
- *   /api/buildesk/GetSalesDashboard?jsonData={"ProjectId":706}
- * → {{url}}/GetSalesDashboard?jsonData={"ProjectId":706}
+ * Proxies browser calls to Buildesk and injects ApiKey into jsonData:
+ *   /api/buildesk/GetSalesDashboard?jsonData={"ProjectId":704}
+ * → {{url}}/GetSalesDashboard?jsonData={"ProjectId":704,"ApiKey":"..."}
  */
 async function proxy(request: NextRequest, path: string[]) {
+  try {
+    buildeskApiKey();
+  } catch (error) {
+    return NextResponse.json(
+      {
+        Success: false,
+        Message: error instanceof Error ? error.message : 'BUILDESK_API_KEY missing',
+        Description: null,
+        Data: null,
+        Pagination: null,
+        Totals: null,
+      },
+      { status: 401 },
+    );
+  }
+
   const endpoint = path.join('/');
   const upstream = new URL(`${buildeskUrlBase()}/${endpoint}`);
-  request.nextUrl.searchParams.forEach((value, key) => {
-    upstream.searchParams.set(key, value);
-  });
 
-  const headers = new Headers();
-  headers.set('Accept', 'application/json');
-
-  const token = process.env.BUILDESK_AUTH_TOKEN || process.env.NEXT_PUBLIC_BUILDESK_AUTH_TOKEN;
-  if (token) {
-    headers.set('Authorization', token.startsWith('Bearer ') ? token : `Bearer ${token}`);
-    headers.set('Token', token.replace(/^Bearer\s+/i, ''));
+  const incomingJson = request.nextUrl.searchParams.get('jsonData');
+  let payload: Record<string, unknown> = {};
+  if (incomingJson) {
+    try {
+      payload = JSON.parse(incomingJson) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        {
+          Success: false,
+          Message: 'Invalid jsonData',
+          Description: null,
+          Data: null,
+          Pagination: null,
+          Totals: null,
+        },
+        { status: 400 },
+      );
+    }
   }
+
+  // Merge any other query params except jsonData.
+  request.nextUrl.searchParams.forEach((value, key) => {
+    if (key !== 'jsonData') upstream.searchParams.set(key, value);
+  });
+  upstream.searchParams.set('jsonData', JSON.stringify(withApiKey(payload)));
 
   let response: Response;
   try {
     response = await fetch(upstream.toString(), {
       method: 'GET',
-      headers,
+      headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
   } catch {

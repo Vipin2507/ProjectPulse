@@ -95,9 +95,18 @@ export function toSummary(project: ProjectDetails): ProjectSummary {
 }
 
 export function requireProject(projectId: string): ProjectDetails {
-  const project = PROJECTS.find((item) => item.id === projectId);
+  // Live routes use Buildesk numeric ids (e.g. 706); mock catalog uses proj-a.
+  const aliases: Record<string, string> = {
+    '704': 'proj-a',
+    '706': 'proj-a',
+    [process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? '704']: 'proj-a',
+  };
+  const resolved = PROJECTS.some((item) => item.id === projectId)
+    ? projectId
+    : (aliases[projectId] ?? projectId);
+  const project = PROJECTS.find((item) => item.id === resolved);
   if (!project) throw new ApiError(404, 'Project not found');
-  return project;
+  return { ...project, id: projectId };
 }
 
 export function listProjects(params: { status?: ProjectStatus; search?: string }): ProjectSummary[] {

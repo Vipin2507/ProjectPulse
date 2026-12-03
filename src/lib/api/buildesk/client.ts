@@ -1,18 +1,18 @@
 import { ApiError } from '@/lib/api/client';
-import { buildeskRequestUrl } from '@/lib/api/buildesk/config';
+import { buildeskRequestUrl, withApiKey } from '@/lib/api/buildesk/config';
 import type { BuildeskEnvelope } from '@/lib/api/buildesk/types';
 
 /**
- * Calls: {{url}}/GetSalesDashboard?jsonData={"ProjectId":706}
- * where {{url}} = NEXT_PUBLIC_API_BASE_URL (…/api).
+ * Calls: {{url}}/GetSalesDashboard?jsonData={"ProjectId":704,"ApiKey":"..."}
  */
 export async function buildeskGet<T>(
   endpoint: string,
-  jsonData: Record<string, unknown>,
+  jsonData: Record<string, unknown> = {},
   init?: RequestInit,
 ): Promise<T> {
   const path = endpoint.replace(/^\//, '');
-  const params = new URLSearchParams({ jsonData: JSON.stringify(jsonData) });
+  const payload = withApiKey(jsonData);
+  const params = new URLSearchParams({ jsonData: JSON.stringify(payload) });
   const url =
     typeof window !== 'undefined'
       ? `/api/buildesk/${path}?${params.toString()}`
@@ -77,7 +77,7 @@ export function toNumericProjectId(projectId: string): number {
     }
   }
   if (projectId === 'proj-a') {
-    return Number(process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? 706);
+    return Number(process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? 704);
   }
   const n = Number(projectId);
   if (!Number.isFinite(n)) {

@@ -11,7 +11,7 @@ import { ParkingTable, type ParkingMetric } from '@/components/dashboard/Parking
 import { useParkingInventory } from '@/hooks/useParkingInventory';
 import { useProjects } from '@/hooks/useProjects';
 import { errorMessage } from '@/lib/api/client';
-import { PARKING_COLORS, PARKING_LEGEND_ORDER } from '@/lib/constants';
+import { chartColorFor } from '@/lib/constants';
 import { formatIndianNumber, sum } from '@/lib/format';
 import { useUiStore } from '@/store/uiStore';
 
@@ -36,10 +36,10 @@ export default function ParkingPage({ params }: { params: { projectId: string } 
   const rows = query.data;
   const total = sum(rows.map((row) => row.total));
   const data = toDonutData(
-    PARKING_LEGEND_ORDER.map((parkingType) => ({
-      name: parkingType,
-      value: rows.find((row) => row.parkingType === parkingType)?.total ?? 0,
-      color: PARKING_COLORS[parkingType],
+    rows.map((row, index) => ({
+      name: row.parkingType,
+      value: row.total,
+      color: chartColorFor(row.parkingType, index),
     })),
   );
 

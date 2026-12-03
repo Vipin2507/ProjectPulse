@@ -48,7 +48,10 @@ export function percentParts(values: number[]): number[] {
 }
 
 export function formatMonthYear(iso: string): string {
-  return format(parseISO(iso), 'MMM yyyy');
+  if (!iso) return '—';
+  const date = parseISO(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  return format(date, 'MMM yyyy');
 }
 
 export function formatAsOn(date: string): string {

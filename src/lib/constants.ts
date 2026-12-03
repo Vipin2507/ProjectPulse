@@ -1,4 +1,4 @@
-import type { ParkingType, ProjectStatus, UnitType } from '@/types/project';
+import type { ProjectStatus } from '@/types/project';
 
 export const CHART = {
   brand: '#2563EB',
@@ -12,26 +12,29 @@ export const CHART = {
   ink: '#111827',
 } as const;
 
-export const UNIT_TYPE_COLORS: Record<UnitType, string> = {
-  '1 BHK': CHART.purple,
-  '2 BHK': CHART.success,
-  '3 BHK': CHART.brand,
-  '4 BHK': CHART.warning,
-};
+const PALETTE = [
+  CHART.success,
+  CHART.brand,
+  CHART.purple,
+  CHART.warning,
+  CHART.danger,
+  '#0EA5E9',
+  '#14B8A6',
+  '#F97316',
+] as const;
 
-export const UNIT_LEGEND_ORDER: UnitType[] = ['2 BHK', '3 BHK', '1 BHK', '4 BHK'];
-
-export const PARKING_COLORS: Record<ParkingType, string> = {
-  'Car Parking': CHART.success,
-  'Two Wheeler': CHART.brand,
-  'Visitor Parking': CHART.warning,
-};
-
-export const PARKING_LEGEND_ORDER: ParkingType[] = [
-  'Car Parking',
-  'Two Wheeler',
-  'Visitor Parking',
-];
+/** Stable color for any unit/parking label from Buildesk. */
+export function chartColorFor(label: string, index = 0): string {
+  const key = label.toUpperCase().replace(/\s+/g, '');
+  if (key.includes('2BHK')) return CHART.success;
+  if (key.includes('3BHK')) return CHART.brand;
+  if (key.includes('1BHK')) return CHART.purple;
+  if (key.includes('4BHK')) return CHART.warning;
+  if (key.includes('CAR')) return CHART.success;
+  if (key.includes('TWO') || key.includes('2W') || key.includes('WHEELER')) return CHART.brand;
+  if (key.includes('VISIT')) return CHART.warning;
+  return PALETTE[Math.abs(index) % PALETTE.length] ?? CHART.brand;
+}
 
 export type StageTone = 'green' | 'blue' | 'orange' | 'grey';
 
@@ -54,7 +57,7 @@ export const FILTER_TO_STATUS: Record<Exclude<ProjectFilter, 'All'>, ProjectStat
 export const DEFAULT_PROJECT_ID =
   process.env.NEXT_PUBLIC_USE_MOCK === 'true'
     ? 'proj-a'
-    : (process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? '706');
+    : (process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? '704');
 
 export function projectBasePath(projectId: string): string {
   return `/projects/${projectId}`;

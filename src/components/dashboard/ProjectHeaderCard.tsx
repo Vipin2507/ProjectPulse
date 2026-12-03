@@ -55,8 +55,16 @@ export function ProjectHeaderCard({ project }: { project: ProjectDetails }) {
           <Meta icon={Building2} label="Total Towers" value={formatIndianNumber(project.totalTowers)} />
           <Meta icon={LayoutGrid} label="Total Units" value={formatIndianNumber(project.totalUnits)} />
           <Meta icon={CircleParking} label="Total Parking" value={formatIndianNumber(project.totalParking)} />
-          <Meta icon={CalendarDays} label="Project Start" value={formatMonthYear(project.projectStart)} />
-          <Meta icon={CalendarDays} label="Expected Completion" value={formatMonthYear(project.expectedCompletion)} />
+          <Meta
+            icon={CalendarDays}
+            label="Project Start"
+            value={project.projectStart ? formatMonthYear(project.projectStart) : '—'}
+          />
+          <Meta
+            icon={CalendarDays}
+            label="Expected Completion"
+            value={project.expectedCompletion ? formatMonthYear(project.expectedCompletion) : '—'}
+          />
         </div>
       </div>
     </Card>

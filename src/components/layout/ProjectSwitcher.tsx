@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useProjects } from '@/hooks/useProjects';
@@ -11,9 +12,21 @@ export function ProjectSwitcher({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data } = useProjects();
-  const current = currentProjectId(pathname) ?? data?.[0]?.id ?? DEFAULT_PROJECT_ID;
+  const fromUrl = currentProjectId(pathname);
+  const projects = data ?? [];
+  const current =
+    (fromUrl && projects.some((project) => project.id === fromUrl) ? fromUrl : null) ??
+    projects[0]?.id ??
+    DEFAULT_PROJECT_ID;
 
-  if (!data?.length) {
+  useEffect(() => {
+    if (!projects.length) return;
+    if (fromUrl && fromUrl !== current) {
+      router.replace(replaceProjectId(pathname, current));
+    }
+  }, [fromUrl, current, pathname, projects.length, router]);
+
+  if (!projects.length) {
     return <div className={cn('h-10 animate-pulse rounded-lg border border-line bg-white', className)} />;
   }
 
@@ -28,7 +41,7 @@ export function ProjectSwitcher({ className }: { className?: string }) {
         <SelectValue placeholder="Select project" />
       </SelectTrigger>
       <SelectContent>
-        {data.map((project) => (
+        {projects.map((project) => (
           <SelectItem key={project.id} value={project.id}>
             {project.name}
           </SelectItem>

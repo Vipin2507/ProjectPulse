@@ -15,15 +15,18 @@ import type {
 } from '@/types/project';
 import { buildeskGet, toNumericProjectId } from '@/lib/api/buildesk/client';
 import {
+  emptyConstruction,
   mapAgeing,
   mapCollectionTrend,
   mapInstallments,
   mapOutstandingCustomers,
   mapOutstandingUnits,
+  mapProjectDetailsItem,
+  mapProjectDetailsList,
   mapSalesDashboardToOverview,
-  mapSalesDashboardToSummary,
 } from '@/lib/api/buildesk/mapSalesDashboard';
 import { unwrapDataRoot } from '@/lib/api/buildesk/pick';
+import { defaultBuildeskProjectId } from '@/lib/api/projectIds';
 import {
   getAreaStatement as mockArea,
   getParkingInventory as mockParking,
@@ -59,6 +62,22 @@ async function fetchSalesDashboard(projectId: string): Promise<unknown> {
   return data;
 }
 
+async function fetchProjectDetailsList(params?: {
+  projectId?: number;
+  search?: string;
+  pageNumber?: number;
+  pageSize?: number;
+}): Promise<unknown> {
+  return buildeskGet<unknown>('GetProjectDetailsV1', {
+    FromDate: 0,
+    ToDate: 0,
+    PageNumber: params?.pageNumber ?? 1,
+    PageSize: params?.pageSize ?? 50,
+    ProjectId: params?.projectId ?? 0,
+    Keyword: params?.search ?? '',
+  });
+}
+
 async function overviewFromApi(projectId: string, asOn: string): Promise<ProjectOverviewResponse> {
   const data = await fetchSalesDashboard(projectId);
   return mapSalesDashboardToOverview(String(toNumericProjectId(projectId)), asOn, data);
@@ -71,36 +90,14 @@ export function getProjects(params: {
   if (useMock) return withMock(() => listProjects(params));
 
   return (async () => {
-    const defaultId = process.env.NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID ?? '706';
-    try {
-      const data = await fetchSalesDashboard(defaultId);
-      const summary = mapSalesDashboardToSummary(defaultId, data);
-      const search = params.search?.trim().toLowerCase();
-      const rows = [summary].filter((project) => {
-        if (params.status && project.status !== params.status) return false;
-        if (!search) return true;
-        return (
-          project.name.toLowerCase().includes(search) ||
-          project.city.toLowerCase().includes(search)
-        );
-      });
-      return rows;
-    } catch {
-      // GetProjects is auth-gated on Buildesk; keep a discoverable card for the configured id.
-      return [
-        {
-          id: defaultId,
-          name: `Project ${defaultId}`,
-          shortName: `Project ${defaultId}`,
-          status: 'Active',
-          city: '—',
-          totalUnits: 0,
-          totalParking: 0,
-          completionPercent: 0,
-          imageUrl: null,
-        },
-      ];
-    }
+    const data = await fetchProjectDetailsList({
+      search: params.search,
+      pageNumber: 1,
+      pageSize: 50,
+    });
+    let rows = mapProjectDetailsList(data);
+    if (params.status) rows = rows.filter((project) => project.status === params.status);
+    return rows;
   })();
 }
 
@@ -174,14 +171,21 @@ export function getOutstandingAgeing(projectId: string, asOn: string): Promise<A
 
 export function getConstructionProgress(projectId: string): Promise<ConstructionProgress> {
   if (useMock) return mockConstruction(projectId);
-  return overviewFromApi(projectId, new Date().toISOString().slice(0, 10)).then(
-    (overview) => overview.construction,
+  return overviewFromApi(projectId, new Date().toISOString().slice(0, 10)).then((overview) =>
+    overview.construction.stages.length ? overview.construction : emptyConstruction(),
   );
 }
 
 export function getProjectDetails(projectId: string): Promise<ProjectDetails> {
   if (useMock) return withMock(() => requireProject(projectId));
-  return overviewFromApi(projectId, new Date().toISOString().slice(0, 10)).then(
-    (overview) => overview.project,
-  );
+  return (async () => {
+    const numericId = toNumericProjectId(projectId);
+    const [listData, dashboard] = await Promise.all([
+      fetchProjectDetailsList({ projectId: numericId, pageSize: 10 }),
+      fetchSalesDashboard(projectId),
+    ]);
+    return mapProjectDetailsItem(String(numericId), listData, dashboard);
+  })();
 }
+
+export { defaultBuildeskProjectId };

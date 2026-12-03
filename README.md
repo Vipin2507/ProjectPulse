@@ -24,25 +24,22 @@ Copy `.env.example` to `.env.local`:
 
 ```
 NEXT_PUBLIC_USE_MOCK=false
-# Same as Postman {{url}}
 NEXT_PUBLIC_API_BASE_URL=https://buildeskerp.azurewebsites.net/api
-NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID=706
-# BUILDESK_AUTH_TOKEN=   # server-only, attached by /api/buildesk proxy
+NEXT_PUBLIC_BUILDESK_DEFAULT_PROJECT_ID=704
+BUILDESK_API_KEY=your-api-key
 ```
 
-- `NEXT_PUBLIC_USE_MOCK=true` — local screenshot mock data.
-- `NEXT_PUBLIC_USE_MOCK=false` — live Buildesk ERP.
-- Browser calls go to `/api/buildesk/*` (Next.js proxy) so `BUILDESK_AUTH_TOKEN` stays server-side.
-
-Force a mock failure for error-state testing (mock mode only): append `?fail=1`.
+- Live mode only — no mock fallback when `NEXT_PUBLIC_USE_MOCK=false`.
+- Browser calls `/api/buildesk/*`; the proxy injects `ApiKey` into `jsonData`.
 
 ### Live API
 
-Matches Postman:
+```
+GET {{url}}/GetSalesDashboard?jsonData={"ProjectId":704,"ApiKey":"..."}
+GET {{url}}/GetProjectDetailsV1?jsonData={"ApiKey":"...","ProjectId":704,...}
+```
 
-`GET {{url}}/GetSalesDashboard?jsonData={"ProjectId":706}`
-
-Mapped in `src/lib/api/buildesk/mapSalesDashboard.ts`. Open `/projects/706`.
+Mapped in `src/lib/api/buildesk/mapSalesDashboard.ts`. Open `/projects/704`.
 
 ## Scripts
 

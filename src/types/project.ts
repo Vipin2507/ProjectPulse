@@ -1,6 +1,8 @@
 export type ProjectStatus = 'Active' | 'Planning' | 'Completed' | 'On Hold';
-export type UnitType = '1 BHK' | '2 BHK' | '3 BHK' | '4 BHK';
-export type ParkingType = 'Car Parking' | 'Two Wheeler' | 'Visitor Parking';
+/** Buildesk unit labels vary (e.g. "2 BHK", "5BHK"). */
+export type UnitType = string;
+/** Buildesk parking labels vary (e.g. "Car Parking", "Other"). */
+export type ParkingType = string;
 
 export interface ProjectSummary {
   id: string;

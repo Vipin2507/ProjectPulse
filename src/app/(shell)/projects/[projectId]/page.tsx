@@ -25,13 +25,7 @@ import { ParkingTable } from '@/components/dashboard/ParkingTable';
 import { ProjectHeaderCard } from '@/components/dashboard/ProjectHeaderCard';
 import { useProjectOverview } from '@/hooks/useProjectOverview';
 import { errorMessage } from '@/lib/api/client';
-import {
-  PARKING_COLORS,
-  PARKING_LEGEND_ORDER,
-  UNIT_LEGEND_ORDER,
-  UNIT_TYPE_COLORS,
-  projectSectionPath,
-} from '@/lib/constants';
+import { chartColorFor, projectSectionPath } from '@/lib/constants';
 import { formatIndianNumber, formatMonthYear, sum } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useUiStore } from '@/store/uiStore';
@@ -48,30 +42,30 @@ const QUICK_LINKS = [
 
 function unitDonut(rows: UnitInventoryRow[]) {
   return toDonutData(
-    UNIT_LEGEND_ORDER.map((unitType) => ({
-      name: unitType,
-      value: rows.find((row) => row.unitType === unitType)?.total ?? 0,
-      color: UNIT_TYPE_COLORS[unitType],
+    rows.map((row, index) => ({
+      name: row.unitType,
+      value: row.total,
+      color: chartColorFor(row.unitType, index),
     })),
   );
 }
 
 function parkingDonut(rows: ParkingInventoryRow[]) {
   return toDonutData(
-    PARKING_LEGEND_ORDER.map((parkingType) => ({
-      name: parkingType,
-      value: rows.find((row) => row.parkingType === parkingType)?.total ?? 0,
-      color: PARKING_COLORS[parkingType],
+    rows.map((row, index) => ({
+      name: row.parkingType,
+      value: row.total,
+      color: chartColorFor(row.parkingType, index),
     })),
   );
 }
 
 function areaDonut(rows: AreaStatementRow[]) {
   return toDonutData(
-    UNIT_LEGEND_ORDER.map((unitType) => ({
-      name: unitType,
-      value: rows.find((row) => row.unitType === unitType)?.totalArea ?? 0,
-      color: UNIT_TYPE_COLORS[unitType],
+    rows.map((row, index) => ({
+      name: row.unitType,
+      value: row.totalArea,
+      color: chartColorFor(row.unitType, index),
     })),
   );
 }
