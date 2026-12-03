@@ -156,13 +156,13 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
 
       <KpiGrid financials={financials} />
 
-      <div className="grid items-stretch gap-phi-3 lg:grid-cols-3">
+      <div className="grid items-start gap-phi-3 lg:grid-cols-3">
         <InventoryTable rows={unitInventory} compact />
         <ParkingTable rows={parkingInventory} compact />
         <AreaTable rows={areaStatement} compact />
       </div>
 
-      <div className="grid items-stretch gap-phi-3 lg:grid-cols-3">
+      <div className="grid items-start gap-phi-3 lg:grid-cols-3">
         <DonutCard
           title={`Units by Type (Total ${formatIndianNumber(unitTotal)})`}
           centerLabel={formatIndianNumber(unitTotal)}

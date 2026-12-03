@@ -7,35 +7,26 @@ export function SectionCard({
   children,
   className,
   bodyClassName,
-  fill,
 }: {
   title?: string;
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
-  /** Stretch card to match siblings in a grid row */
+  /** @deprecated cards size to content */
   fill?: boolean;
 }) {
   return (
-    <Card className={cn(fill && 'flex h-full min-h-0 flex-col', className)}>
+    <Card className={cn('min-w-0', className)}>
       {title ? (
         <CardHeader className="shrink-0">
-          <CardTitle className="text-lg font-bold tracking-[-0.02em] sm:text-figure">
+          <CardTitle className="truncate text-base font-bold tracking-[-0.02em] sm:text-lg">
             {title}
           </CardTitle>
           {action}
         </CardHeader>
       ) : null}
-      <CardContent
-        className={cn(
-          title ? 'pt-phi-2' : '',
-          fill && 'flex min-h-0 flex-1 flex-col',
-          bodyClassName,
-        )}
-      >
-        {children}
-      </CardContent>
+      <CardContent className={cn(title ? 'pt-phi-2' : '', bodyClassName)}>{children}</CardContent>
     </Card>
   );
 }

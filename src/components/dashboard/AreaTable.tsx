@@ -36,14 +36,19 @@ export function AreaTable({
     columns.push(
       {
         id: 'total',
-        header: 'Total Area (Sq. Ft.)',
+        header: 'Total Sq.Ft.',
         align: 'right',
         cell: (row) => formatIndianNumber(row.totalArea),
       },
-      { id: 'sold', header: 'Sold Area', align: 'right', cell: (row) => formatIndianNumber(row.soldArea) },
+      {
+        id: 'sold',
+        header: 'Sold',
+        align: 'right',
+        cell: (row) => formatIndianNumber(row.soldArea),
+      },
       {
         id: 'unsold',
-        header: 'Unsold Area',
+        header: 'Unsold',
         align: 'right',
         cell: (row) => formatIndianNumber(row.unsoldArea),
       },
@@ -101,16 +106,13 @@ export function AreaTable({
       footer={footer}
       onRowClick={compact ? setSelected : undefined}
       rowLabel={(row) => `View ${row.unitType} area`}
-      fill
     />
   );
 
   return (
     <>
       {framed ? (
-        <SectionCard title="Area Statement (Unit Type Wise)" fill>
-          {table}
-        </SectionCard>
+        <SectionCard title="Area Statement (Unit Type Wise)">{table}</SectionCard>
       ) : (
         table
       )}

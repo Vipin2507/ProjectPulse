@@ -107,19 +107,12 @@ export function InventoryTable({
       footer={footer}
       onRowClick={compact ? setSelected : undefined}
       rowLabel={(row) => `View ${row.unitType} inventory`}
-      fill
     />
   );
 
   return (
     <>
-      {framed ? (
-        <SectionCard title="Unit Type Wise Inventory" fill>
-          {table}
-        </SectionCard>
-      ) : (
-        table
-      )}
+      {framed ? <SectionCard title="Unit Type Wise Inventory">{table}</SectionCard> : table}
       <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
         <SheetContent>
           {selected ? (

@@ -23,7 +23,7 @@ export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTable
 export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
-      className={cn('sticky top-0 bg-white px-2 py-2 text-[11px] font-medium', className)}
+      className={cn('bg-surface px-2 py-2 text-[11px] font-medium', className)}
       {...props}
     />
   );

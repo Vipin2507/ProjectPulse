@@ -52,16 +52,16 @@ export function DonutCard({
   data: DonutDatum[];
 }) {
   const isMobile = useIsMobile();
-  const size = isMobile ? 168 : 196;
+  const size = isMobile ? 160 : 180;
   const [activeName, setActiveName] = useState<string | null>(null);
   const summary = data
     .map((item) => `${item.name} ${formatIndianNumber(item.value)} (${item.share}%)`)
     .join(', ');
 
   return (
-    <SectionCard title={title} fill>
-      <figure className="flex h-full flex-col">
-        <div className="flex flex-1 flex-col items-center gap-phi-3 xl:flex-row xl:items-center">
+    <SectionCard title={title}>
+      <figure>
+        <div className="flex flex-col items-center gap-phi-3 xl:flex-row xl:items-start">
           <div
             className="relative shrink-0"
             style={{ width: size, height: size }}
@@ -94,7 +94,8 @@ export function DonutCard({
                           opacity: dimmed ? 0.35 : 1,
                           transform: active ? 'scale(1.04)' : 'scale(1)',
                           transformOrigin: 'center',
-                          transition: 'opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                          transition:
+                            'opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
                           cursor: 'pointer',
                         }}
                       />
@@ -105,11 +106,14 @@ export function DonutCard({
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
-              <span className="type-figure text-ink">{centerLabel}</span>
+              <span className="text-xl font-bold tabular-nums tracking-tight text-ink sm:text-2xl">
+                {centerLabel}
+              </span>
               <span className="text-micro text-ink-muted">{centerSub}</span>
             </div>
           </div>
-          <ul className="grid w-full flex-1 gap-phi-1">
+
+          <ul className="grid max-h-[14rem] w-full flex-1 gap-0.5 overflow-y-auto pr-1 xl:max-h-[11.5rem]">
             {data.map((item) => {
               const active = activeName === item.name;
               const dimmed = activeName !== null && !active;
@@ -118,7 +122,7 @@ export function DonutCard({
                   <button
                     type="button"
                     className={cn(
-                      'flex w-full items-center gap-phi-2 rounded-sm px-phi-1 py-phi-1 text-left text-sm transition-all duration-base ease-out-expo',
+                      'grid w-full grid-cols-[auto_1fr_auto_3.25rem] items-center gap-phi-1 rounded-sm px-phi-1 py-1 text-left text-sm transition-all duration-base ease-out-expo',
                       active && 'bg-brand-50',
                       dimmed && 'opacity-40',
                     )}
@@ -132,11 +136,11 @@ export function DonutCard({
                       style={{ backgroundColor: item.color }}
                       aria-hidden
                     />
-                    <span className="min-w-0 flex-1 truncate text-ink-secondary">{item.name}</span>
-                    <span className="font-semibold tabular-nums text-ink">
+                    <span className="min-w-0 truncate text-ink-secondary">{item.name}</span>
+                    <span className="text-right font-semibold tabular-nums text-ink">
                       {formatIndianNumber(item.value)}
                     </span>
-                    <span className="w-12 text-right tabular-nums text-ink-muted">({item.share}%)</span>
+                    <span className="text-right tabular-nums text-ink-muted">({item.share}%)</span>
                   </button>
                 </li>
               );

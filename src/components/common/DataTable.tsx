@@ -27,7 +27,6 @@ export function DataTable<T>({
   footer,
   onRowClick,
   rowLabel,
-  fill,
 }: {
   caption: string;
   columns: Array<DataColumn<T>>;
@@ -36,26 +35,21 @@ export function DataTable<T>({
   footer?: ReactNode[];
   onRowClick?: (row: T) => void;
   rowLabel?: (row: T) => string;
-  /** Stretch table body so footer sits at bottom of equal-height cards */
+  /** @deprecated ignored — tables size to content; long lists scroll */
   fill?: boolean;
 }) {
   return (
-    <div className={cn('overflow-x-auto', fill && 'flex min-h-0 flex-1 flex-col')}>
-      <Table
-        className={cn(
-          'w-full min-w-[280px] text-micro lg:min-w-full',
-          fill && 'h-full',
-        )}
-      >
+    <div className="max-h-[22rem] overflow-auto rounded-md border border-line sm:max-h-[26rem]">
+      <Table className="w-full min-w-[20rem] text-micro lg:min-w-full">
         <TableCaption>{caption}</TableCaption>
-        <TableHeader>
+        <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_var(--border-subtle)]">
           <TableRow className="border-t-0 hover:bg-transparent">
             {columns.map((column) => (
               <TableHead
                 key={column.id}
                 scope="col"
                 className={cn(
-                  'h-auto whitespace-nowrap px-phi-1 py-phi-1 text-micro font-semibold text-ink-muted',
+                  'h-auto whitespace-nowrap bg-surface px-phi-1 py-phi-1 text-micro font-semibold text-ink-muted',
                   column.align === 'right' && 'text-right',
                   column.className,
                 )}
@@ -65,7 +59,7 @@ export function DataTable<T>({
             ))}
           </TableRow>
         </TableHeader>
-        <TableBody className={fill ? 'align-top' : undefined}>
+        <TableBody>
           {rows.map((row) => (
             <TableRow
               key={rowKey(row)}
@@ -81,7 +75,7 @@ export function DataTable<T>({
                     key={column.id}
                     scope="row"
                     className={cn(
-                      'px-phi-1 py-phi-1 text-left text-micro font-medium text-ink',
+                      'whitespace-nowrap px-phi-1 py-phi-1 text-left text-micro font-medium text-ink',
                       column.className,
                     )}
                   >
@@ -105,7 +99,7 @@ export function DataTable<T>({
                   <TableCell
                     key={column.id}
                     className={cn(
-                      'px-phi-1 py-phi-1 text-base tabular-nums text-ink',
+                      'whitespace-nowrap px-phi-1 py-phi-1 text-sm tabular-nums text-ink',
                       column.align === 'right' && 'text-right',
                       column.className,
                     )}
@@ -118,14 +112,14 @@ export function DataTable<T>({
           ))}
         </TableBody>
         {footer ? (
-          <TableFooter className="sticky bottom-0 bg-subtle">
-            <TableRow className="border-t border-line-strong hover:bg-transparent">
+          <TableFooter className="sticky bottom-0 z-10 border-t border-line-strong bg-subtle">
+            <TableRow className="border-t-0 hover:bg-transparent">
               {footer.map((cell, index) =>
                 index === 0 ? (
                   <th
                     key={columns[index]?.id ?? index}
                     scope="row"
-                    className="px-phi-1 py-phi-2 text-left text-micro font-bold text-ink"
+                    className="bg-subtle px-phi-1 py-phi-2 text-left text-micro font-bold text-ink"
                   >
                     {cell}
                   </th>
@@ -133,7 +127,7 @@ export function DataTable<T>({
                   <TableCell
                     key={columns[index]?.id ?? index}
                     className={cn(
-                      'px-phi-1 py-phi-2 text-base font-bold tabular-nums text-ink',
+                      'bg-subtle px-phi-1 py-phi-2 text-sm font-bold tabular-nums text-ink',
                       columns[index]?.align === 'right' && 'text-right',
                     )}
                   >

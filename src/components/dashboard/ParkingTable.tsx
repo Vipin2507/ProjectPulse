@@ -91,19 +91,12 @@ export function ParkingTable({
       footer={footer}
       onRowClick={compact ? setSelected : undefined}
       rowLabel={(row) => `View ${row.parkingType}`}
-      fill
     />
   );
 
   return (
     <>
-      {framed ? (
-        <SectionCard title="Parking Type Wise" fill>
-          {table}
-        </SectionCard>
-      ) : (
-        table
-      )}
+      {framed ? <SectionCard title="Parking Type Wise">{table}</SectionCard> : table}
       <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
         <SheetContent>
           {selected ? (
