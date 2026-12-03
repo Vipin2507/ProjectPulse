@@ -50,7 +50,7 @@ export function AreaTable({
       {
         id: 'pct',
         header: 'Sold %',
-        cell: (row) => <SoldProgressBar value={percent(row.soldArea, row.totalArea)} tone="green" />,
+        cell: (row) => <SoldProgressBar value={percent(row.soldArea, row.totalArea)} />,
       },
     );
   } else if (metric === 'sold') {
@@ -83,7 +83,7 @@ export function AreaTable({
       formatIndianNumber(totals.total),
       formatIndianNumber(totals.sold),
       formatIndianNumber(totals.unsold),
-      <SoldProgressBar key="pct" value={percent(totals.sold, totals.total)} tone="blue" />,
+      <SoldProgressBar key="pct" value={percent(totals.sold, totals.total)} />,
     );
   } else if (metric === 'sold') {
     footer.push(formatIndianNumber(totals.sold));
@@ -101,12 +101,19 @@ export function AreaTable({
       footer={footer}
       onRowClick={compact ? setSelected : undefined}
       rowLabel={(row) => `View ${row.unitType} area`}
+      fill
     />
   );
 
   return (
     <>
-      {framed ? <SectionCard title="Area Statement (Unit Type Wise)">{table}</SectionCard> : table}
+      {framed ? (
+        <SectionCard title="Area Statement (Unit Type Wise)" fill>
+          {table}
+        </SectionCard>
+      ) : (
+        table
+      )}
       <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
         <SheetContent>
           {selected ? (
@@ -114,7 +121,7 @@ export function AreaTable({
               <SheetHeader>
                 <SheetTitle>{selected.unitType} area</SheetTitle>
               </SheetHeader>
-              <dl className="space-y-3 px-5 py-4 text-sm">
+              <dl className="space-y-phi-2 px-5 py-4 text-sm">
                 <Detail label="Total area" value={`${formatIndianNumber(selected.totalArea)} Sq. Ft.`} />
                 <Detail label="Sold area" value={formatIndianNumber(selected.soldArea)} />
                 <Detail label="Unsold area" value={formatIndianNumber(selected.unsoldArea)} />
@@ -130,7 +137,7 @@ export function AreaTable({
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-phi-2">
       <dt className="text-ink-muted">{label}</dt>
       <dd className="font-semibold tabular-nums">{value}</dd>
     </div>

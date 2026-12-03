@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { SectionCard } from '@/components/common/SectionCard';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { formatIndianNumber, percentParts } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 export interface DonutDatum {
   name: string;
@@ -29,8 +31,8 @@ function DonutTooltip({
   const item = payload?.[0]?.payload;
   if (!active || !item) return null;
   return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 text-xs shadow-card">
-      <p className="font-medium">{item.name}</p>
+    <div className="rounded-md border border-line bg-surface px-phi-2 py-phi-1 text-micro shadow-lift">
+      <p className="font-semibold text-ink">{item.name}</p>
       <p className="tabular-nums text-ink-secondary">
         {formatIndianNumber(item.value)} ({item.share}%)
       </p>
@@ -50,18 +52,22 @@ export function DonutCard({
   data: DonutDatum[];
 }) {
   const isMobile = useIsMobile();
-  const size = isMobile ? 168 : 188;
-  const summary = data.map((item) => `${item.name} ${formatIndianNumber(item.value)} (${item.share}%)`).join(', ');
+  const size = isMobile ? 168 : 196;
+  const [activeName, setActiveName] = useState<string | null>(null);
+  const summary = data
+    .map((item) => `${item.name} ${formatIndianNumber(item.value)} (${item.share}%)`)
+    .join(', ');
 
   return (
-    <SectionCard title={title}>
-      <figure>
-        <div className="flex flex-col items-center gap-4 xl:flex-row xl:items-center">
+    <SectionCard title={title} fill>
+      <figure className="flex h-full flex-col">
+        <div className="flex flex-1 flex-col items-center gap-phi-3 xl:flex-row xl:items-center">
           <div
             className="relative shrink-0"
             style={{ width: size, height: size }}
             role="img"
             aria-label={`${title}. ${summary}`}
+            onMouseLeave={() => setActiveName(null)}
           >
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -69,42 +75,72 @@ export function DonutCard({
                   data={data}
                   dataKey="value"
                   nameKey="name"
-                  innerRadius="65%"
+                  innerRadius="62%"
                   outerRadius="100%"
-                  paddingAngle={1}
+                  paddingAngle={2}
                   startAngle={90}
                   endAngle={-270}
                   stroke="none"
+                  onMouseEnter={(_, index) => setActiveName(data[index]?.name ?? null)}
                 >
-                  {data.map((item) => (
-                    <Cell key={item.name} fill={item.color} />
-                  ))}
+                  {data.map((item) => {
+                    const dimmed = activeName !== null && activeName !== item.name;
+                    const active = activeName === item.name;
+                    return (
+                      <Cell
+                        key={item.name}
+                        fill={item.color}
+                        style={{
+                          opacity: dimmed ? 0.35 : 1,
+                          transform: active ? 'scale(1.04)' : 'scale(1)',
+                          transformOrigin: 'center',
+                          transition: 'opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                          cursor: 'pointer',
+                        }}
+                      />
+                    );
+                  })}
                 </Pie>
                 <Tooltip content={<DonutTooltip />} />
               </PieChart>
             </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span
-                className={`font-semibold tabular-nums leading-tight ${centerLabel.length > 5 ? 'text-sm' : 'text-xl'}`}
-              >
-                {centerLabel}
-              </span>
-              <span className="text-[11px] text-ink-muted">{centerSub}</span>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
+              <span className="type-figure text-ink">{centerLabel}</span>
+              <span className="text-micro text-ink-muted">{centerSub}</span>
             </div>
           </div>
-          <ul className="grid w-full flex-1 gap-2">
-            {data.map((item) => (
-              <li key={item.name} className="flex items-center gap-2 text-sm">
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.color }}
-                  aria-hidden
-                />
-                <span className="min-w-0 flex-1 text-ink-secondary">{item.name}</span>
-                <span className="font-semibold tabular-nums">{formatIndianNumber(item.value)}</span>
-                <span className="w-12 text-right tabular-nums text-ink-muted">({item.share}%)</span>
-              </li>
-            ))}
+          <ul className="grid w-full flex-1 gap-phi-1">
+            {data.map((item) => {
+              const active = activeName === item.name;
+              const dimmed = activeName !== null && !active;
+              return (
+                <li key={item.name}>
+                  <button
+                    type="button"
+                    className={cn(
+                      'flex w-full items-center gap-phi-2 rounded-sm px-phi-1 py-phi-1 text-left text-sm transition-all duration-base ease-out-expo',
+                      active && 'bg-brand-50',
+                      dimmed && 'opacity-40',
+                    )}
+                    onMouseEnter={() => setActiveName(item.name)}
+                    onMouseLeave={() => setActiveName(null)}
+                    onFocus={() => setActiveName(item.name)}
+                    onBlur={() => setActiveName(null)}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: item.color }}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 truncate text-ink-secondary">{item.name}</span>
+                    <span className="font-semibold tabular-nums text-ink">
+                      {formatIndianNumber(item.value)}
+                    </span>
+                    <span className="w-12 text-right tabular-nums text-ink-muted">({item.share}%)</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
         <table className="sr-only">

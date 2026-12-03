@@ -40,7 +40,7 @@ export function ParkingTable({
       {
         id: 'pct',
         header: 'Sold %',
-        cell: (row) => <SoldProgressBar value={percent(row.sold, row.total)} tone="green" />,
+        cell: (row) => <SoldProgressBar value={percent(row.sold, row.total)} />,
       },
     );
   } else if (metric === 'sold') {
@@ -73,7 +73,7 @@ export function ParkingTable({
       formatIndianNumber(totals.total),
       formatIndianNumber(totals.sold),
       formatIndianNumber(totals.unsold),
-      <SoldProgressBar key="pct" value={percent(totals.sold, totals.total)} tone="blue" />,
+      <SoldProgressBar key="pct" value={percent(totals.sold, totals.total)} />,
     );
   } else if (metric === 'sold') {
     footer.push(formatIndianNumber(totals.sold));
@@ -91,12 +91,19 @@ export function ParkingTable({
       footer={footer}
       onRowClick={compact ? setSelected : undefined}
       rowLabel={(row) => `View ${row.parkingType}`}
+      fill
     />
   );
 
   return (
     <>
-      {framed ? <SectionCard title="Parking Type Wise">{table}</SectionCard> : table}
+      {framed ? (
+        <SectionCard title="Parking Type Wise" fill>
+          {table}
+        </SectionCard>
+      ) : (
+        table
+      )}
       <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
         <SheetContent>
           {selected ? (
@@ -104,7 +111,7 @@ export function ParkingTable({
               <SheetHeader>
                 <SheetTitle>{selected.parkingType}</SheetTitle>
               </SheetHeader>
-              <dl className="space-y-3 px-5 py-4 text-sm">
+              <dl className="space-y-phi-2 px-5 py-4 text-sm">
                 <Detail label="Total" value={formatIndianNumber(selected.total)} />
                 <Detail label="Sold" value={formatIndianNumber(selected.sold)} />
                 <Detail label="Unsold" value={formatIndianNumber(selected.unsold)} />

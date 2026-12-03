@@ -1,39 +1,35 @@
 import type { ProjectStatus } from '@/types/project';
 
+/** Brand-centric chart tokens (CSS var references for Recharts fills). */
 export const CHART = {
-  brand: '#2563EB',
-  success: '#16A34A',
-  warning: '#F59E0B',
-  danger: '#DC2626',
-  purple: '#8B5CF6',
-  track: '#E6EAF2',
-  muted: '#6B7280',
-  grid: '#EEF2F6',
-  ink: '#111827',
+  brand: 'var(--primary-500)',
+  brandStrong: 'var(--primary-600)',
+  brandSoft: 'var(--primary-300)',
+  brandMute: 'var(--primary-200)',
+  success: 'var(--success-500)',
+  warning: 'var(--warning-500)',
+  danger: 'var(--error-500)',
+  track: 'var(--bg-subtle)',
+  muted: 'var(--text-muted)',
+  grid: 'var(--border-subtle)',
+  ink: 'var(--text-primary)',
 } as const;
 
-const PALETTE = [
-  CHART.success,
-  CHART.brand,
-  CHART.purple,
-  CHART.warning,
-  CHART.danger,
-  '#0EA5E9',
-  '#14B8A6',
-  '#F97316',
+/** Deliberate primary tonal steps for donut slices (no rainbow). */
+const BRAND_TONAL = [
+  'var(--primary-600)',
+  'var(--primary-500)',
+  'var(--primary-400)',
+  'var(--primary-300)',
+  'var(--primary-700)',
+  'var(--primary-200)',
+  'var(--success-500)',
+  'var(--warning-500)',
 ] as const;
 
-/** Stable color for any unit/parking label from Buildesk. */
-export function chartColorFor(label: string, index = 0): string {
-  const key = label.toUpperCase().replace(/\s+/g, '');
-  if (key.includes('2BHK')) return CHART.success;
-  if (key.includes('3BHK')) return CHART.brand;
-  if (key.includes('1BHK')) return CHART.purple;
-  if (key.includes('4BHK')) return CHART.warning;
-  if (key.includes('CAR')) return CHART.success;
-  if (key.includes('TWO') || key.includes('2W') || key.includes('WHEELER')) return CHART.brand;
-  if (key.includes('VISIT')) return CHART.warning;
-  return PALETTE[Math.abs(index) % PALETTE.length] ?? CHART.brand;
+/** Stable color for any unit/parking label from Buildesk — brand tonal system. */
+export function chartColorFor(_label: string, index = 0): string {
+  return BRAND_TONAL[Math.abs(index) % BRAND_TONAL.length] ?? CHART.brand;
 }
 
 export type StageTone = 'green' | 'blue' | 'orange' | 'grey';

@@ -4,25 +4,32 @@ import Link from 'next/link';
 import { AsOnDatePicker } from '@/components/layout/AsOnDatePicker';
 import { Logo } from '@/components/layout/Logo';
 import { ProjectSwitcher } from '@/components/layout/ProjectSwitcher';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export function DashboardToolbar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-3 py-2.5 sm:px-4 lg:flex-row lg:items-center lg:gap-3 lg:px-6 lg:py-3">
-        <div className="flex items-center justify-between gap-3 lg:justify-start">
-          <Link href="/projects" className="flex items-center gap-2 shrink-0" aria-label="Buildesk home">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-[12px]">
+      <div className="mx-auto flex min-h-toolbar w-full max-w-7xl flex-col justify-center gap-phi-2 px-phi-3 py-phi-2 sm:px-phi-4 lg:h-toolbar lg:flex-row lg:items-center lg:gap-phi-3 lg:py-0">
+        <div className="flex items-center justify-between gap-phi-3 lg:justify-start">
+          <Link
+            href="/projects"
+            className="flex shrink-0 items-center gap-phi-2"
+            aria-label="ProjectPulse home"
+          >
             <Logo />
-            <span className="text-sm font-semibold text-ink sm:text-base">ProjectPulse</span>
+            <span className="text-base font-semibold tracking-tight text-ink">ProjectPulse</span>
           </Link>
-          <div className="lg:hidden">
-            <AsOnDatePicker className="h-9 text-xs" />
+          <div className="flex items-center gap-phi-1 lg:hidden">
+            <AsOnDatePicker className="h-9 text-micro" />
+            <ThemeToggle className="h-9 w-9" />
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 flex-col gap-phi-2 sm:flex-row sm:items-center">
           <ProjectSwitcher className="min-w-0 flex-1" />
-          <div className="hidden lg:block">
+          <div className="hidden items-center gap-phi-2 lg:flex">
             <AsOnDatePicker />
+            <ThemeToggle />
           </div>
         </div>
       </div>

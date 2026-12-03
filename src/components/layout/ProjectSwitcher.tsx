@@ -29,30 +29,30 @@ export function ProjectSwitcher({ className }: { className?: string }) {
   }, [fromUrl, current, pathname, projects.length, router]);
 
   return (
-    <div className={cn('flex min-w-0 items-center gap-2', className)}>
+    <div className={cn('flex min-w-0 items-center gap-phi-2', className)}>
       <Button
         type="button"
-        variant="outline"
+        variant="soft"
         size="sm"
-        className="shrink-0"
+        className="shrink-0 border border-brand-100 text-brand-600"
         disabled={isFetching}
         onClick={() => void refetch()}
         aria-label="Fetch all projects"
       >
         {isFetching ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 is-fetching" />
         ) : (
-          <RefreshCw className="h-3.5 w-3.5" />
+          <RefreshCw className="h-3.5 w-3.5 transition-transform duration-base ease-out-expo" />
         )}
         Fetch
       </Button>
 
       {isError && !projects.length ? (
-        <div className="h-10 min-w-0 flex-1 rounded-lg border border-danger/30 bg-white px-3 text-sm leading-10 text-danger">
+        <div className="h-10 min-w-0 flex-1 rounded-md border border-danger/30 bg-surface px-phi-2 text-sm leading-10 text-danger">
           Could not load projects
         </div>
       ) : !projects.length ? (
-        <div className="h-10 min-w-0 flex-1 animate-pulse rounded-lg border border-line bg-white" />
+        <div className="h-10 min-w-0 flex-1 animate-pulse rounded-md border border-line bg-subtle" />
       ) : (
         <Select
           value={current}
@@ -64,7 +64,10 @@ export function ProjectSwitcher({ className }: { className?: string }) {
             router.push(nextPath);
           }}
         >
-          <SelectTrigger className="min-w-0 flex-1 lg:w-[240px]" aria-label="Select project">
+          <SelectTrigger
+            className="min-w-0 flex-1 border-line bg-surface focus:ring-2 focus:ring-brand-500 lg:min-w-[240px]"
+            aria-label="Select project"
+          >
             <SelectValue placeholder="Select project" />
           </SelectTrigger>
           <SelectContent className="max-h-80">

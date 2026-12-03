@@ -25,7 +25,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <DashboardToolbar />
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-3 py-3 pb-24 sm:px-4 sm:py-4 lg:px-6 lg:pb-8">
+      <main
+        id="main"
+        className="mx-auto w-full max-w-7xl flex-1 px-phi-3 py-phi-3 pb-24 sm:px-phi-4 sm:py-phi-4 lg:pb-phi-4"
+      >
         {children}
       </main>
       <BottomNav />

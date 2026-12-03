@@ -26,7 +26,8 @@ export function AsOnDatePicker({ className }: { className?: string }) {
         <button
           type="button"
           className={cn(
-            'flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink',
+            'flex h-10 items-center gap-2 whitespace-nowrap rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink',
+            'transition-colors duration-base ease-out-expo hover:border-brand-300 focus-visible:ring-2 focus-visible:ring-brand-500',
             className,
           )}
           aria-label="Choose as-on date"

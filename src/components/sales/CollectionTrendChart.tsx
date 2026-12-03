@@ -32,7 +32,7 @@ function TrendTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 text-xs shadow-card">
+    <div className="rounded-md border border-line bg-surface px-phi-2 py-phi-1 text-micro shadow-lift">
       <p className="mb-1 font-medium">{label}</p>
       {payload.map((item) => (
         <p key={String(item.dataKey)} className="tabular-nums" style={{ color: item.color }}>

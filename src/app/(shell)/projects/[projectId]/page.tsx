@@ -77,26 +77,30 @@ function MobileFact({
 
 function MobileProjectCard({ project, asOn }: { project: ProjectDetails; asOn: string }) {
   return (
-    <article className="overflow-hidden rounded-xl border border-line bg-white shadow-card lg:hidden">
-      <div className="relative h-36 bg-track sm:h-40">
+    <article className="overflow-hidden rounded-card border border-line bg-surface shadow-card lg:hidden">
+      <div className="relative h-36 bg-brand-50 sm:h-40">
         {project.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={project.imageUrl} alt="" className="h-full w-full object-cover" />
-        ) : null}
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Building2 className="h-10 w-10 text-brand-500" aria-hidden />
+          </div>
+        )}
       </div>
-      <div className="space-y-3 p-3.5 sm:p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-semibold leading-tight">{project.name}</h2>
+      <div className="space-y-phi-2 p-phi-3">
+        <div className="flex flex-wrap items-center gap-phi-2">
+          <h2 className="text-xl font-bold leading-tight tracking-tight text-ink">{project.name}</h2>
           <StatusBadge status={project.status} />
         </div>
         <p className="flex items-center gap-1 text-sm text-ink-muted">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden />
           <span className="truncate">{project.city}</span>
         </p>
-        <p className="text-xs font-medium text-ink-secondary" suppressHydrationWarning>
+        <p className="text-micro font-medium text-ink-secondary" suppressHydrationWarning>
           {formatAsOn(asOn)}
         </p>
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-3 gap-phi-2">
           <MobileFact icon={Warehouse} label="Wings" value={String(project.totalWings)} />
           <MobileFact icon={Building2} label="Towers" value={String(project.totalTowers)} />
           <MobileFact icon={LayoutGrid} label="Units" value={formatIndianNumber(project.totalUnits)} />
@@ -152,13 +156,13 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
 
       <KpiGrid financials={financials} />
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid items-stretch gap-phi-3 lg:grid-cols-3">
         <InventoryTable rows={unitInventory} compact />
         <ParkingTable rows={parkingInventory} compact />
         <AreaTable rows={areaStatement} compact />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid items-stretch gap-phi-3 lg:grid-cols-3">
         <DonutCard
           title={`Units by Type (Total ${formatIndianNumber(unitTotal)})`}
           centerLabel={formatIndianNumber(unitTotal)}

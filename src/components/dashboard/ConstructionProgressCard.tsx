@@ -12,43 +12,45 @@ export function ConstructionProgressCard({ progress }: { progress: ConstructionP
     <SectionCard
       title="Construction Progress"
       action={
-        <span className="text-sm font-semibold text-success tabular-nums">
+        <span className="text-base font-bold tabular-nums text-brand-600">
           {progress.overallPercent}% Completed
         </span>
       }
     >
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-phi-3 flex items-center gap-phi-2">
         <div
           role="progressbar"
           aria-valuenow={progress.overallPercent}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Overall construction ${progress.overallPercent}% completed`}
-          className="h-2.5 flex-1 overflow-hidden rounded-full bg-track"
+          className="h-2.5 flex-1 overflow-hidden rounded-full bg-subtle"
         >
           <div
-            className="h-full rounded-full bg-success"
+            className="progress-fill h-full rounded-full"
             style={{ width: `${progress.overallPercent}%` }}
           />
         </div>
       </div>
-      <div className="flex items-center gap-1 overflow-x-auto pb-1">
-        {progress.stages.map((stage, index) => (
-          <div key={stage.key} className="flex min-w-0 flex-1 items-center gap-1">
-            <StageTile stage={stage} />
-            {index < progress.stages.length - 1 ? (
-              <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
-            ) : null}
-          </div>
-        ))}
-      </div>
+      {progress.stages.length ? (
+        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+          {progress.stages.map((stage, index) => (
+            <div key={stage.key} className="flex min-w-0 flex-1 items-center gap-1">
+              <StageTile stage={stage} />
+              {index < progress.stages.length - 1 ? (
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
     </SectionCard>
   );
 }
 
 export function ConstructionRing({ progress }: { progress: ConstructionProgress }) {
   const data = [
-    { name: 'Completed', value: progress.overallPercent, color: CHART.success },
+    { name: 'Completed', value: progress.overallPercent, color: CHART.brand },
     { name: 'Remaining', value: Math.max(0, 100 - progress.overallPercent), color: CHART.track },
   ];
   return (
@@ -78,10 +80,10 @@ export function ConstructionRing({ progress }: { progress: ConstructionProgress 
             </PieChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-4xl font-semibold tabular-nums text-success">
+            <span className="text-4xl font-semibold tabular-nums text-brand-600">
               {progress.overallPercent}%
             </span>
-            <span className="text-xs text-ink-muted">Overall Completion</span>
+            <span className="text-micro text-ink-muted">Overall Completion</span>
           </div>
         </div>
         <table className="sr-only">

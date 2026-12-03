@@ -9,5 +9,10 @@ const TONE: Record<ProjectStatus, 'success' | 'warning' | 'brand' | 'neutral'> =
 };
 
 export function StatusBadge({ status }: { status: ProjectStatus }) {
-  return <Badge tone={TONE[status]}>{status}</Badge>;
+  return (
+    <Badge tone={TONE[status]}>
+      {status === 'Active' ? <span className="live-dot" aria-hidden /> : null}
+      {status}
+    </Badge>
+  );
 }

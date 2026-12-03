@@ -4,22 +4,265 @@
 
 :root {
   color-scheme: light;
-  --brand: #2563eb;
+
+  /* Brand tonal scale — #009bff */
+  --brand: #009bff;
+  --primary-50: #eff8ff;
+  --primary-100: #dff0ff;
+  --primary-200: #b8e2ff;
+  --primary-300: #78ccff;
+  --primary-400: #30b2ff;
+  --primary-500: #009bff;
+  --primary-600: #007cd6;
+  --primary-700: #0062ad;
+  --primary-800: #04538f;
+  --primary-900: #0a4576;
+
+  /* Semantic */
+  --success-50: #ecfdf5;
+  --success-100: #d1fae5;
+  --success-500: #10b981;
+  --success-600: #059669;
+  --success-700: #047857;
+
+  --warning-50: #fffbeb;
+  --warning-100: #fef3c7;
+  --warning-500: #f59e0b;
+  --warning-600: #d97706;
+  --warning-700: #b45309;
+
+  --error-50: #fef2f2;
+  --error-100: #fee2e2;
+  --error-500: #ef4444;
+  --error-600: #dc2626;
+  --error-700: #b91c1c;
+
+  /* Neutrals — light */
+  --bg-canvas: #f7fafd;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eff5fb;
+  --border-subtle: #e1ebf5;
+  --border-strong: #c8d8e8;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Golden Ratio spacing (8 × φⁿ) */
+  --space-1: 8px;
+  --space-2: 13px;
+  --space-3: 21px;
+  --space-4: 34px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 280ms;
+  --duration-slow: 600ms;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-lift: 0 8px 24px rgba(0, 124, 214, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+
+  /* Compat aliases used by existing Tailwind class names */
+  --page: var(--bg-canvas);
+  --line: var(--border-subtle);
+  --track: var(--bg-subtle);
+  --ink: var(--text-primary);
+  --ink-secondary: var(--text-secondary);
+  --ink-muted: var(--text-muted);
+  --brand-soft: var(--primary-50);
+  --success: var(--success-600);
+  --success-soft: var(--success-50);
+  --warning: var(--warning-600);
+  --warning-soft: var(--warning-50);
+  --danger: var(--error-600);
+  --danger-soft: var(--error-50);
+  --kpi-sales: var(--primary-50);
+  --kpi-received: var(--success-50);
+  --kpi-outstanding: var(--warning-50);
+  --kpi-overdue: var(--error-50);
+  --kpi-due: var(--primary-50);
 }
 
-body {
-  background: #f5f7fb;
-  color: #111827;
-  min-height: 100vh;
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #050c17;
+  --bg-surface: #0b1628;
+  --bg-subtle: #112038;
+  --border-subtle: #1b2f4e;
+  --border-strong: #28436b;
+  --text-primary: #f1f6fc;
+  --text-secondary: #9bb0c9;
+  --text-muted: #6d85a3;
+
+  --primary-50: #0a1f33;
+  --primary-100: #0d2a44;
+  --brand-soft: #0a1f33;
+
+  --success-50: #06261c;
+  --success-100: #0a3a2a;
+  --warning-50: #2a1c05;
+  --warning-100: #3d2a08;
+  --error-50: #2a0d0d;
+  --error-100: #3d1414;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-lift: 0 10px 28px rgba(0, 155, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  --page: var(--bg-canvas);
+  --line: var(--border-subtle);
+  --track: var(--bg-subtle);
+  --ink: var(--text-primary);
+  --ink-secondary: var(--text-secondary);
+  --ink-muted: var(--text-muted);
+  --success-soft: var(--success-50);
+  --warning-soft: var(--warning-50);
+  --danger-soft: var(--error-50);
+  --kpi-sales: var(--primary-50);
+  --kpi-received: var(--success-50);
+  --kpi-outstanding: var(--warning-50);
+  --kpi-overdue: var(--error-50);
+  --kpi-due: var(--primary-50);
 }
 
-:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+@layer base {
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary-500);
+    outline-offset: 2px;
+  }
 }
 
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
   }
+
+  .ease-out-expo {
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-micro {
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  .type-body {
+    font-size: 1rem; /* 16px */
+    line-height: 1.5;
+  }
+
+  .type-figure {
+    font-size: 1.625rem; /* 26px */
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-hero {
+    font-size: clamp(2.125rem, 4vw, 2.625rem); /* 34–42px */
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .gap-phi-1 {
+    gap: var(--space-1);
+  }
+  .gap-phi-2 {
+    gap: var(--space-2);
+  }
+  .gap-phi-3 {
+    gap: var(--space-3);
+  }
+  .p-phi-3 {
+    padding: var(--space-3);
+  }
+  .p-phi-4 {
+    padding: var(--space-4);
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--success-500);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-500) 55%, transparent);
+    animation: pulse-dot 1.8s var(--ease-out-expo) infinite;
+  }
+
+  .progress-fill {
+    transition: width var(--duration-slow) var(--ease-out-expo);
+    background: linear-gradient(90deg, var(--primary-600), var(--primary-400));
+  }
+
+  .surface-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .hover-lift {
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      box-shadow var(--duration-base) var(--ease-out-expo),
+      border-color var(--duration-base) var(--ease-out-expo);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: color-mix(in srgb, var(--primary-500) 35%, var(--border-subtle));
+  }
+}
+
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-500) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--success-500) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-500) 0%, transparent);
+  }
+}
+
+@keyframes spin-refresh {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.is-fetching {
+  animation: spin-refresh 0.8s linear infinite;
 }

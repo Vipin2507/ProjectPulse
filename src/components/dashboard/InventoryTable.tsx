@@ -11,8 +11,8 @@ import type { UnitInventoryRow } from '@/types/project';
 
 export type UnitMetric = 'all' | 'sold' | 'unsold' | 'hold';
 
-function progressCell(part: number, total: number, tone: 'green' | 'blue') {
-  return <SoldProgressBar value={percent(part, total)} tone={tone} />;
+function progressCell(part: number, total: number) {
+  return <SoldProgressBar value={percent(part, total)} />;
 }
 
 export function InventoryTable({
@@ -61,7 +61,7 @@ export function InventoryTable({
       { id: 'sold', header: 'Sold', align: 'right', cell: (row) => formatIndianNumber(row.sold) },
       { id: 'unsold', header: 'Unsold', align: 'right', cell: (row) => formatIndianNumber(row.unsold) },
       { id: 'hold', header: 'Hold', align: 'right', cell: (row) => formatIndianNumber(row.hold) },
-      { id: 'pct', header: 'Sold %', cell: (row) => progressCell(row.sold, row.total, 'green') },
+      { id: 'pct', header: 'Sold %', cell: (row) => progressCell(row.sold, row.total) },
     );
   } else if (metric === 'unsold') {
     columns.push({
@@ -87,7 +87,7 @@ export function InventoryTable({
       formatIndianNumber(totals.sold),
       formatIndianNumber(totals.unsold),
       formatIndianNumber(totals.hold),
-      progressCell(totals.sold, totals.total, 'blue'),
+      progressCell(totals.sold, totals.total),
     );
   } else if (metric === 'sold') {
     footer.push(formatIndianNumber(totals.sold));
@@ -107,12 +107,19 @@ export function InventoryTable({
       footer={footer}
       onRowClick={compact ? setSelected : undefined}
       rowLabel={(row) => `View ${row.unitType} inventory`}
+      fill
     />
   );
 
   return (
     <>
-      {framed ? <SectionCard title="Unit Type Wise Inventory">{table}</SectionCard> : table}
+      {framed ? (
+        <SectionCard title="Unit Type Wise Inventory" fill>
+          {table}
+        </SectionCard>
+      ) : (
+        table
+      )}
       <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
         <SheetContent>
           {selected ? (
@@ -120,7 +127,7 @@ export function InventoryTable({
               <SheetHeader>
                 <SheetTitle>{selected.unitType}</SheetTitle>
               </SheetHeader>
-              <dl className="space-y-3 px-5 py-4 text-sm">
+              <dl className="space-y-phi-2 px-5 py-4 text-sm">
                 <Row label="Total units" value={formatIndianNumber(selected.total)} />
                 <Row label="Sold" value={formatIndianNumber(selected.sold)} />
                 <Row label="Unsold" value={formatIndianNumber(selected.unsold)} />
@@ -137,7 +144,7 @@ export function InventoryTable({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-phi-2">
       <dt className="text-ink-muted">{label}</dt>
       <dd className="font-semibold tabular-nums">{value}</dd>
     </div>
