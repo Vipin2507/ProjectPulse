@@ -32,12 +32,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
-    const preferred =
-      stored === 'light' || stored === 'dark'
-        ? stored
-        : window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light';
+    // Default is always light; only honor an explicit user choice.
+    const preferred = stored === 'dark' || stored === 'light' ? stored : 'light';
     setThemeState(preferred);
     applyTheme(preferred);
   }, []);

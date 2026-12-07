@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SESSION_COOKIE, readSessionFromCookieValue } from '@/lib/auth/session-cookie';
+import { DEFAULT_PROJECT_ID } from '@/lib/constants';
 
 function isPublicPath(pathname: string): boolean {
   if (pathname === '/login') return true;
@@ -28,11 +29,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (authed && pathname === '/login') {
-    const projectsUrl = request.nextUrl.clone();
-    projectsUrl.pathname = '/projects';
-    projectsUrl.search = '';
-    return NextResponse.redirect(projectsUrl);
+  if (authed && (pathname === '/login' || pathname === '/projects' || pathname === '/projects/')) {
+    const projectId = session?.projectIds?.[0] ?? DEFAULT_PROJECT_ID;
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = `/projects/${projectId}`;
+    dashboardUrl.search = '';
+    return NextResponse.redirect(dashboardUrl);
   }
 
   return NextResponse.next();
