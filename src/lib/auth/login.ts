@@ -141,12 +141,20 @@ export async function loginWithErp(loginId: string, password: string): Promise<L
     ApiKey: buildeskApiKey(),
   };
 
-  const response = await fetch(`${buildeskUrlBase()}/Login`, {
-    method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    cache: 'no-store',
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${buildeskUrlBase()}/Login`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      cache: 'no-store',
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'network error';
+    throw new Error(
+      `Unable to reach Buildesk ERP (${detail}). Check your internet connection and try again.`,
+    );
+  }
 
   const text = await response.text();
   let envelope: Record<string, unknown> | null = null;

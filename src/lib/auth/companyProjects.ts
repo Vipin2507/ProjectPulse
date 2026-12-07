@@ -1,5 +1,5 @@
 import 'server-only';
-import { buildeskRequestUrl, buildeskUrlBase, withApiKey } from '@/lib/api/buildesk/config';
+import { buildeskRequestUrl, buildeskUrlBase } from '@/lib/api/buildesk/config';
 import { mapProjectDetailsList } from '@/lib/api/buildesk/mapSalesDashboard';
 import { asArray, asRecord, pickNumber, pickString } from '@/lib/api/buildesk/pick';
 import type { BuildeskEnvelope } from '@/lib/api/buildesk/types';

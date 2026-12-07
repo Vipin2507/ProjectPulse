@@ -29,7 +29,7 @@ export function ProjectSwitcher({ className }: { className?: string }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const { data, isFetching, isError, isPending, refetch } = useProjects();
   const fromUrl = currentProjectId(pathname);
-  const projects = data ?? [];
+  const projects = useMemo(() => data ?? [], [data]);
   const current =
     (fromUrl && projects.some((project) => project.id === fromUrl) ? fromUrl : null) ??
     projects[0]?.id ??
