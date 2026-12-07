@@ -11,7 +11,7 @@ export function KpiGrid({ financials }: { financials: FinancialSummary }) {
   const duePct = percent(financials.notYetDue, sales);
 
   return (
-    <div className="grid grid-cols-2 gap-phi-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-phi-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-phi-3">
       <KpiCard
         icon={Building2}
         tone="sales"
@@ -42,7 +42,7 @@ export function KpiGrid({ financials }: { financials: FinancialSummary }) {
         subTone="danger"
       />
       <KpiCard
-        className="col-span-2 lg:col-span-1"
+        className="col-span-2 md:col-span-1"
         icon={CalendarDays}
         tone="due"
         label="Not Yet Due"

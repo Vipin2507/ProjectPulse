@@ -39,18 +39,19 @@ export function DataTable<T>({
   fill?: boolean;
 }) {
   return (
-    <div className="max-h-[22rem] overflow-auto rounded-md border border-line sm:max-h-[26rem]">
-      <Table className="w-full min-w-[20rem] text-micro lg:min-w-full">
+    <div className="max-h-[18rem] overflow-auto rounded-md border border-line sm:max-h-[22rem] md:max-h-[26rem]">
+      <Table className="w-full min-w-[22rem] text-micro md:min-w-full">
         <TableCaption>{caption}</TableCaption>
         <TableHeader className="sticky top-0 z-10 bg-surface shadow-[0_1px_0_var(--border-subtle)]">
           <TableRow className="border-t-0 hover:bg-transparent">
-            {columns.map((column) => (
+            {columns.map((column, index) => (
               <TableHead
                 key={column.id}
                 scope="col"
                 className={cn(
-                  'h-auto whitespace-nowrap bg-surface px-phi-1 py-phi-1 text-micro font-semibold text-ink-muted',
+                  'h-auto whitespace-nowrap bg-surface px-2 py-2 text-micro font-semibold text-ink-muted',
                   column.align === 'right' && 'text-right',
+                  index === 0 && 'sticky left-0 z-[11] min-w-[5.5rem] shadow-[1px_0_0_var(--border-subtle)]',
                   column.className,
                 )}
               >
@@ -75,7 +76,7 @@ export function DataTable<T>({
                     key={column.id}
                     scope="row"
                     className={cn(
-                      'whitespace-nowrap px-phi-1 py-phi-1 text-left text-micro font-medium text-ink',
+                      'sticky left-0 z-[1] whitespace-nowrap bg-surface px-2 py-2 text-left text-micro font-medium text-ink shadow-[1px_0_0_var(--border-subtle)]',
                       column.className,
                     )}
                   >
@@ -99,7 +100,7 @@ export function DataTable<T>({
                   <TableCell
                     key={column.id}
                     className={cn(
-                      'whitespace-nowrap px-phi-1 py-phi-1 text-sm tabular-nums text-ink',
+                      'whitespace-nowrap px-2 py-2 text-sm tabular-nums text-ink',
                       column.align === 'right' && 'text-right',
                       column.className,
                     )}
@@ -119,7 +120,7 @@ export function DataTable<T>({
                   <th
                     key={columns[index]?.id ?? index}
                     scope="row"
-                    className="bg-subtle px-phi-1 py-phi-2 text-left text-micro font-bold text-ink"
+                    className="sticky left-0 z-[1] bg-subtle px-2 py-2 text-left text-micro font-bold text-ink shadow-[1px_0_0_var(--border-subtle)]"
                   >
                     {cell}
                   </th>
@@ -127,7 +128,7 @@ export function DataTable<T>({
                   <TableCell
                     key={columns[index]?.id ?? index}
                     className={cn(
-                      'bg-subtle px-phi-1 py-phi-2 text-sm font-bold tabular-nums text-ink',
+                      'bg-subtle px-2 py-2 text-sm font-bold tabular-nums text-ink',
                       columns[index]?.align === 'right' && 'text-right',
                     )}
                   >

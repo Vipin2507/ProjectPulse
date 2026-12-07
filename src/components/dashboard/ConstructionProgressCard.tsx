@@ -12,19 +12,19 @@ export function ConstructionProgressCard({ progress }: { progress: ConstructionP
     <SectionCard
       title="Construction Progress"
       action={
-        <span className="text-base font-bold tabular-nums text-brand-600">
+        <span className="text-sm font-bold tabular-nums text-brand-600 sm:text-base">
           {progress.overallPercent}% Completed
         </span>
       }
     >
-      <div className="mb-phi-3 flex items-center gap-phi-2">
+      <div className="mb-phi-2 flex items-center gap-phi-2 sm:mb-phi-3">
         <div
           role="progressbar"
           aria-valuenow={progress.overallPercent}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Overall construction ${progress.overallPercent}% completed`}
-          className="h-2.5 flex-1 overflow-hidden rounded-full bg-subtle"
+          className="h-2 flex-1 overflow-hidden rounded-full bg-subtle sm:h-2.5"
         >
           <div
             className="progress-fill h-full rounded-full"
@@ -33,12 +33,12 @@ export function ConstructionProgressCard({ progress }: { progress: ConstructionP
         </div>
       </div>
       {progress.stages.length ? (
-        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+        <div className="grid grid-cols-2 gap-phi-2 sm:flex sm:items-center sm:gap-1 sm:overflow-x-auto sm:pb-1 md:grid md:grid-cols-3 lg:flex">
           {progress.stages.map((stage, index) => (
             <div key={stage.key} className="flex min-w-0 flex-1 items-center gap-1">
               <StageTile stage={stage} />
               {index < progress.stages.length - 1 ? (
-                <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
+                <ChevronRight className="hidden h-4 w-4 shrink-0 text-ink-muted sm:block lg:block" aria-hidden />
               ) : null}
             </div>
           ))}

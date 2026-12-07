@@ -45,22 +45,29 @@ export function DonutCard({
   centerLabel,
   centerSub,
   data,
+  compact = false,
 }: {
   title: string;
   centerLabel: string;
   centerSub: string;
   data: DonutDatum[];
+  compact?: boolean;
 }) {
   const isMobile = useIsMobile();
-  const size = isMobile ? 168 : 176;
+  const size = compact ? (isMobile ? 132 : 148) : isMobile ? 156 : 176;
   const [activeName, setActiveName] = useState<string | null>(null);
   const summary = data
     .map((item) => `${item.name} ${formatIndianNumber(item.value)} (${item.share}%)`)
     .join(', ');
 
   return (
-    <SectionCard title={title}>
-      <figure className="flex flex-col gap-phi-3">
+    <SectionCard title={title} className="h-full">
+      <figure
+        className={cn(
+          'flex gap-phi-2',
+          compact ? 'flex-col items-stretch sm:flex-row sm:items-start' : 'flex-col',
+        )}
+      >
         <div
           className="relative mx-auto shrink-0"
           style={{ width: size, height: size }}
@@ -105,14 +112,19 @@ export function DonutCard({
             </PieChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
-            <span className="text-xl font-bold tabular-nums tracking-tight text-ink sm:text-2xl">
+            <span
+              className={cn(
+                'font-bold tabular-nums tracking-tight text-ink',
+                compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl md:text-2xl',
+              )}
+            >
               {centerLabel}
             </span>
-            <span className="text-micro text-ink-muted">{centerSub}</span>
+            <span className="text-[10px] text-ink-muted sm:text-micro">{centerSub}</span>
           </div>
         </div>
 
-        <ul className="grid w-full gap-1">
+        <ul className={cn('grid min-w-0 flex-1 gap-0.5', compact ? 'content-start' : 'gap-1')}>
           {data.map((item) => {
             const active = activeName === item.name;
             const dimmed = activeName !== null && !active;
@@ -121,7 +133,8 @@ export function DonutCard({
                 <button
                   type="button"
                   className={cn(
-                    'flex w-full items-baseline justify-between gap-phi-2 rounded-sm px-phi-1 py-1.5 text-left text-sm transition-all duration-base ease-out-expo',
+                    'flex w-full items-baseline justify-between gap-phi-2 rounded-sm px-phi-1 text-left transition-all duration-base ease-out-expo',
+                    compact ? 'py-1 text-micro' : 'py-1.5 text-sm',
                     active && 'bg-brand-50',
                     dimmed && 'opacity-40',
                   )}
@@ -132,7 +145,7 @@ export function DonutCard({
                 >
                   <span className="flex min-w-0 items-center gap-phi-2">
                     <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      className="h-2 w-2 shrink-0 rounded-full sm:h-2.5 sm:w-2.5"
                       style={{ backgroundColor: item.color }}
                       aria-hidden
                     />

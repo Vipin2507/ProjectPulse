@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { BottomNav } from '@/components/layout/BottomNav';
 import { DashboardToolbar } from '@/components/layout/DashboardToolbar';
 import { SHELL_WIDTH } from '@/lib/layout';
 import { currentProjectId } from '@/lib/routes';
@@ -31,12 +30,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         id="main"
         className={cn(
           SHELL_WIDTH,
-          'flex-1 px-phi-3 py-phi-3 pb-24 sm:px-phi-4 sm:py-phi-4 lg:px-8 lg:pb-phi-4 xl:px-10',
+          'flex-1 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-phi-3 sm:py-phi-3 lg:px-8 lg:py-phi-4 xl:px-10',
         )}
       >
         {children}
       </main>
-      <BottomNav />
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function KpiCard({
   return (
     <article
       className={cn(
-        'hover-lift flex min-w-0 items-start gap-phi-2 rounded-card border border-t-[3px] p-phi-3 shadow-card',
+        'hover-lift flex min-w-0 items-start gap-2 rounded-card border border-t-[3px] p-phi-2 shadow-card sm:gap-phi-2 sm:p-phi-3',
         styles.card,
         styles.accent,
         className,
@@ -60,20 +60,20 @@ export function KpiCard({
     >
       <span
         className={cn(
-          'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm',
+          'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm sm:h-10 sm:w-10',
           styles.icon,
         )}
       >
-        <Icon className="h-5 w-5" aria-hidden />
+        <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-micro font-medium leading-snug text-ink-muted">{label}</p>
-        <p className="mt-0.5 break-words text-xl font-bold tabular-nums tracking-tight text-ink sm:text-figure">
+        <p className="text-[10px] font-medium leading-snug text-ink-muted sm:text-micro">{label}</p>
+        <p className="mt-0.5 break-words text-lg font-bold tabular-nums tracking-tight text-ink sm:text-xl md:text-figure">
           {value}
         </p>
         <p
           className={cn(
-            'mt-0.5 break-words text-micro leading-snug',
+            'mt-0.5 break-words text-[10px] leading-snug sm:text-micro',
             subTone === 'danger' ? 'font-semibold text-error-600' : 'text-ink-muted',
           )}
         >

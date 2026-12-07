@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
+import { getServerSession } from '@/lib/auth/session';
 
 export default function HomePage() {
-  redirect('/projects');
+  const session = getServerSession();
+  redirect(session ? '/projects' : '/login');
 }
