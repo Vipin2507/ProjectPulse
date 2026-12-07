@@ -84,7 +84,7 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
   const areaTotal = sum(areaStatement.map((row) => row.totalArea));
 
   const unitsBlock = (
-    <section className="grid items-stretch gap-2 md:grid-cols-2 md:gap-3">
+    <section className="grid items-stretch gap-1.5 md:grid-cols-2 md:gap-2">
       <InventoryTable rows={unitInventory} compact={isMobile} />
       <DonutCard
         compact
@@ -97,7 +97,7 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
   );
 
   const parkingBlock = (
-    <section className="grid items-stretch gap-2 md:grid-cols-2 md:gap-3">
+    <section className="grid items-stretch gap-1.5 md:grid-cols-2 md:gap-2">
       <ParkingTable rows={parkingInventory} compact={isMobile} />
       <DonutCard
         compact
@@ -110,7 +110,7 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
   );
 
   const areaBlock = (
-    <section className="grid items-stretch gap-2 md:grid-cols-2 md:gap-3">
+    <section className="grid items-stretch gap-1.5 md:grid-cols-2 md:gap-2">
       <AreaTable rows={areaStatement} compact={isMobile} />
       <DonutCard
         compact
@@ -123,14 +123,14 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
   );
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2 sm:space-y-2.5">
       <ProjectHeaderCard project={project} />
 
       <KpiGrid financials={financials} />
 
       {isMobile ? (
-        <div className="space-y-3">
-          <div className="z-20 border-b border-line/80 bg-page/95 py-1.5 backdrop-blur-[10px]">
+        <div className="space-y-2">
+          <div className="z-20 border-b border-line/80 bg-page/95 py-1 backdrop-blur-[10px]">
             <SegmentedTabs
               label="Dashboard sections"
               value={section}
@@ -149,12 +149,12 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
           {section === 'build' ? <ConstructionProgressCard progress={construction} /> : null}
         </div>
       ) : (
-        <>
+        <div className="space-y-2 sm:space-y-2.5">
           {unitsBlock}
           {parkingBlock}
           {areaBlock}
           <ConstructionProgressCard progress={construction} />
-        </>
+        </div>
       )}
     </div>
   );

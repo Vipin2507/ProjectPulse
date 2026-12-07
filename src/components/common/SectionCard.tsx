@@ -19,14 +19,20 @@ export function SectionCard({
   return (
     <Card className={cn('min-w-0', className)}>
       {title ? (
-        <CardHeader className="shrink-0 px-phi-2 pt-phi-2 sm:px-phi-3 sm:pt-phi-3">
-          <CardTitle className="text-sm font-bold tracking-[-0.02em] text-ink sm:text-base">
+        <CardHeader className="shrink-0 gap-2 px-2.5 pb-0 pt-2 sm:px-3 sm:pt-2.5">
+          <CardTitle className="text-xs font-semibold tracking-tight text-ink sm:text-sm">
             {title}
           </CardTitle>
           {action}
         </CardHeader>
       ) : null}
-      <CardContent className={cn('px-phi-2 pb-phi-2 sm:px-phi-3 sm:pb-phi-3', title ? 'pt-phi-2' : '', bodyClassName)}>
+      <CardContent
+        className={cn(
+          'px-2.5 pb-2.5 sm:px-3 sm:pb-3',
+          title ? 'pt-1.5' : 'pt-2.5',
+          bodyClassName,
+        )}
+      >
         {children}
       </CardContent>
     </Card>

@@ -12,19 +12,19 @@ export function ConstructionProgressCard({ progress }: { progress: ConstructionP
     <SectionCard
       title="Construction Progress"
       action={
-        <span className="text-sm font-bold tabular-nums text-brand-600 sm:text-base">
+        <span className="text-xs font-bold tabular-nums text-brand-600 sm:text-sm">
           {progress.overallPercent}% Completed
         </span>
       }
     >
-      <div className="mb-phi-2 flex items-center gap-phi-2 sm:mb-phi-3">
+      <div className="mb-2 flex items-center gap-2">
         <div
           role="progressbar"
           aria-valuenow={progress.overallPercent}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Overall construction ${progress.overallPercent}% completed`}
-          className="h-2 flex-1 overflow-hidden rounded-full bg-subtle sm:h-2.5"
+          className="h-1.5 flex-1 overflow-hidden rounded-full bg-subtle"
         >
           <div
             className="progress-fill h-full rounded-full"
@@ -33,12 +33,12 @@ export function ConstructionProgressCard({ progress }: { progress: ConstructionP
         </div>
       </div>
       {progress.stages.length ? (
-        <div className="grid grid-cols-2 gap-phi-2 sm:flex sm:items-center sm:gap-1 sm:overflow-x-auto sm:pb-1 md:grid md:grid-cols-3 lg:flex">
+        <div className="grid grid-cols-2 gap-1.5 sm:flex sm:items-center sm:gap-1 sm:overflow-x-auto sm:pb-0.5 md:grid md:grid-cols-3 lg:flex">
           {progress.stages.map((stage, index) => (
             <div key={stage.key} className="flex min-w-0 flex-1 items-center gap-1">
               <StageTile stage={stage} />
               {index < progress.stages.length - 1 ? (
-                <ChevronRight className="hidden h-4 w-4 shrink-0 text-ink-muted sm:block lg:block" aria-hidden />
+                <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-ink-muted sm:block lg:block" aria-hidden />
               ) : null}
             </div>
           ))}

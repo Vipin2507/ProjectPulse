@@ -70,12 +70,12 @@ export function StageTile({
   }
 
   return (
-    <div className="flex min-w-[104px] flex-1 flex-col items-center rounded-card border border-line bg-surface px-phi-1 py-phi-2 text-center">
-      <span className={cn('mb-phi-1 flex h-9 w-9 items-center justify-center rounded-full', styles.icon)}>
-        <Icon className="h-4 w-4" aria-hidden />
+    <div className="flex min-w-[88px] flex-1 flex-col items-center rounded-lg border border-line bg-surface px-1 py-1.5 text-center">
+      <span className={cn('mb-1 flex h-7 w-7 items-center justify-center rounded-full', styles.icon)}>
+        <Icon className="h-3.5 w-3.5" aria-hidden />
       </span>
-      <p className="text-micro font-medium leading-tight text-ink-secondary">{stage.label}</p>
-      <p className={cn('mt-1 text-sm font-semibold tabular-nums', styles.text)}>{stage.percent}%</p>
+      <p className="text-[10px] font-medium leading-tight text-ink-secondary">{stage.label}</p>
+      <p className={cn('mt-0.5 text-xs font-semibold tabular-nums', styles.text)}>{stage.percent}%</p>
     </div>
   );
 }

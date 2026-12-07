@@ -11,14 +11,14 @@ export function SoldProgressBar({
   const complete = clamped >= 100;
 
   return (
-    <div className="flex min-w-[5.5rem] items-center gap-phi-1">
+    <div className="flex min-w-[4.75rem] items-center gap-1">
       <div
         role="progressbar"
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`${clamped}% sold`}
-        className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle"
+        className="h-1 w-12 overflow-hidden rounded-full bg-subtle sm:w-14"
       >
         <div
           className={cn(
@@ -28,7 +28,9 @@ export function SoldProgressBar({
           style={{ width: `${clamped}%` }}
         />
       </div>
-      <span className="w-9 text-right text-micro tabular-nums text-ink-secondary">{clamped}%</span>
+      <span className="w-7 text-right text-[10px] tabular-nums text-ink-secondary sm:text-micro">
+        {clamped}%
+      </span>
     </div>
   );
 }

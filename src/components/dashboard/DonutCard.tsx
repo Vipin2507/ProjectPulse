@@ -54,7 +54,7 @@ export function DonutCard({
   compact?: boolean;
 }) {
   const isMobile = useIsMobile();
-  const size = compact ? (isMobile ? 132 : 148) : isMobile ? 156 : 176;
+  const size = compact ? (isMobile ? 112 : 128) : isMobile ? 132 : 152;
   const [activeName, setActiveName] = useState<string | null>(null);
   const summary = data
     .map((item) => `${item.name} ${formatIndianNumber(item.value)} (${item.share}%)`)
@@ -115,16 +115,16 @@ export function DonutCard({
             <span
               className={cn(
                 'font-bold tabular-nums tracking-tight text-ink',
-                compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl md:text-2xl',
+                compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
               )}
             >
               {centerLabel}
             </span>
-            <span className="text-[10px] text-ink-muted sm:text-micro">{centerSub}</span>
+            <span className="text-[9px] text-ink-muted sm:text-[10px]">{centerSub}</span>
           </div>
         </div>
 
-        <ul className={cn('grid min-w-0 flex-1 gap-0.5', compact ? 'content-start' : 'gap-1')}>
+        <ul className="grid min-w-0 flex-1 content-start gap-0">
           {data.map((item) => {
             const active = activeName === item.name;
             const dimmed = activeName !== null && !active;
@@ -133,8 +133,7 @@ export function DonutCard({
                 <button
                   type="button"
                   className={cn(
-                    'flex w-full items-baseline justify-between gap-phi-2 rounded-sm px-phi-1 text-left transition-all duration-base ease-out-expo',
-                    compact ? 'py-1 text-micro' : 'py-1.5 text-sm',
+                    'flex w-full items-baseline justify-between gap-2 rounded-sm px-1 py-0.5 text-left text-[11px] transition-all duration-base ease-out-expo sm:text-micro',
                     active && 'bg-brand-50',
                     dimmed && 'opacity-40',
                   )}
@@ -143,9 +142,9 @@ export function DonutCard({
                   onFocus={() => setActiveName(item.name)}
                   onBlur={() => setActiveName(null)}
                 >
-                  <span className="flex min-w-0 items-center gap-phi-2">
+                  <span className="flex min-w-0 items-center gap-1.5">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full sm:h-2.5 sm:w-2.5"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2"
                       style={{ backgroundColor: item.color }}
                       aria-hidden
                     />
