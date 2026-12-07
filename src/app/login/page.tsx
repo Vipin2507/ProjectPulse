@@ -41,17 +41,16 @@ function LoginForm() {
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center bg-canvas px-4 py-6">
-      <div className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))]">
-        <ThemeToggle className="h-9 w-9" />
-      </div>
-
       <section className="w-full max-w-md rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
-        <div className="mb-4 flex items-center gap-2">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
           <Logo className="h-8 w-8" />
           <div>
             <h1 className="text-base font-semibold tracking-tight text-ink">ProjectPulse</h1>
             <p className="text-micro text-ink-secondary">ERP sign in</p>
           </div>
+          </div>
+          <ThemeToggle className="h-9 w-9 shrink-0" />
         </div>
 
         <form className="flex flex-col gap-3" onSubmit={onSubmit}>

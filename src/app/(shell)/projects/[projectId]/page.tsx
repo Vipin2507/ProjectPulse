@@ -130,7 +130,7 @@ export default function ProjectOverviewPage({ params }: { params: { projectId: s
 
       {isMobile ? (
         <div className="space-y-3">
-          <div className="sticky top-[6.5rem] z-20 -mx-1 border-b border-line/80 bg-page/95 px-1 py-1.5 backdrop-blur-[10px]">
+          <div className="z-20 border-b border-line/80 bg-page/95 py-1.5 backdrop-blur-[10px]">
             <SegmentedTabs
               label="Dashboard sections"
               value={section}
